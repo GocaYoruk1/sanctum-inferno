@@ -34,6 +34,25 @@
     image-rendering: pixelated;
     image-rendering: crisp-edges;
   }
+
+  /* Language Switcher */
+  #lang-toggle {
+    position: fixed;
+    top: 14px;
+    right: 270px;
+    z-index: 35;
+    background: rgba(16, 12, 18, 0.92);
+    border: 1px solid #5c4529;
+    color: var(--gold-bright);
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  #lang-toggle:hover { border-color: var(--gold-bright); background: #241923; }
+
   /* Performance HUD (Mandatory) */
   #perf-hud {
     position: fixed;
@@ -120,7 +139,7 @@
     background: rgba(12, 9, 14, 0.84);
     border: 1px solid #4a3a28;
     padding: 8px 12px;
-    min-width: 215px;
+    min-width: 225px;
   }
   #hp-label {
     display: flex;
@@ -156,7 +175,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    max-width: 58vw;
+    max-width: 55vw;
   }
   .badge {
     background: rgba(14, 11, 17, 0.88);
@@ -254,7 +273,7 @@
     background: var(--panel);
     border: 2px solid var(--border);
     box-shadow: 0 0 50px rgba(0,0,0,0.85), inset 0 0 30px rgba(184, 37, 42, 0.12);
-    max-width: 780px;
+    max-width: 790px;
     width: 100%;
     padding: 28px 32px;
     text-align: center;
@@ -443,16 +462,19 @@
 
 <canvas id="game"></canvas>
 
+<!-- Language Switcher -->
+<button id="lang-toggle" title="Switch Language (L)">EN / TR</button>
+
 <!-- Mandatory On-Screen Performance HUD -->
 <div id="perf-hud">
-  <div class="row"><span class="label">AVG FPS (0.5s):</span><span id="hud-fps" class="val fps-good">60.0</span></div>
-  <div class="row"><span class="label">ENEMIES:</span><span id="hud-enemies" class="val">0</span></div>
-  <div class="row"><span class="label">PROJECTILES:</span><span id="hud-projectiles" class="val">0</span></div>
-  <div class="row"><span class="label">FRAME TIME:</span><span id="hud-ms" class="val">0.0 ms</span></div>
-  <div class="row"><span class="label">PAIR CHECKS:</span><span id="hud-checks" class="val">0</span></div>
+  <div class="row"><span class="label" id="lbl-fps">AVG FPS (0.5s):</span><span id="hud-fps" class="val fps-good">60.0</span></div>
+  <div class="row"><span class="label" id="lbl-enemies">ENEMIES:</span><span id="hud-enemies" class="val">0</span></div>
+  <div class="row"><span class="label" id="lbl-projectiles">PROJECTILES:</span><span id="hud-projectiles" class="val">0</span></div>
+  <div class="row"><span class="label" id="lbl-ms">FRAME TIME:</span><span id="hud-ms" class="val">0.0 ms</span></div>
+  <div class="row"><span class="label" id="lbl-checks">PAIR CHECKS:</span><span id="hud-checks" class="val">0</span></div>
   <div class="mode-tag">
     <span id="hud-mode" class="mode-opt">ENGINE: OPTIMIZED v2</span>
-    <span style="color:#a79a8c;">[O] Mode · [F/+] +100</span>
+    <span id="hud-hotkeys" style="color:#a79a8c;">[O] Mode · [F/+] +100</span>
   </div>
 </div>
 
@@ -460,7 +482,7 @@
 <div id="game-hud">
   <div id="xp-bar-wrap"><div id="xp-bar-fill"></div></div>
   <div id="top-left">
-    <div id="hp-label"><span>PILGRIM VITALITY</span><span id="hp-text">100 / 100</span></div>
+    <div id="hp-label"><span id="lbl-vitality">PILGRIM VITALITY</span><span id="hp-text">100 / 100</span></div>
     <div id="hp-bar-wrap"><div id="hp-bar-fill"></div></div>
     <div id="stats-mini">
       <span id="lvl-text">LVL 1</span>
@@ -477,7 +499,7 @@
     <div id="boss-hp-bg"><div id="boss-hp-fill"></div></div>
   </div>
   <div id="build-badges"></div>
-  <div id="controls-hint">WASD/Arrows: Move · F/+: +100 Enemies · O: Toggle Engine · M: Mute</div>
+  <div id="controls-hint">WASD/Arrows: Move · F/+: +100 Enemies · O: Toggle Engine · L: Lang · M: Mute</div>
 </div>
 
 <!-- Dramatic Banner -->
@@ -490,12 +512,12 @@
 <div id="start-overlay" class="overlay">
   <div class="modal">
     <h1 class="title-main">INFERNO</h1>
-    <div class="subtitle">Gothic Pixel Auto-Shooter · CSE 107 Make-Up Lab</div>
-    <div class="quote">“Abandon all hope, ye who enter here.” — Move to survive. Your faith fires automatically.</div>
+    <div class="subtitle" id="start-subtitle">Gothic Pixel Auto-Shooter · CSE 107 Make-Up Lab</div>
+    <div class="quote" id="start-quote">“Abandon all hope, ye who enter here.” — Move to survive. Your faith fires automatically.</div>
 
     <div class="reliquary-box">
       <div class="reliquary-head">
-        <h3>Reliquary — Permanent Blessings</h3>
+        <h3 id="reliquary-title">Reliquary — Permanent Blessings</h3>
         <div>
           <span class="souls-pill" id="meta-souls">SOULS: 0</span>
           <button class="btn-secondary" id="btn-reset-meta" style="margin-left:10px;padding:3px 8px;font-size:11px;">Reset</button>
@@ -505,13 +527,7 @@
     </div>
 
     <button class="btn-primary" id="btn-start">Descend Into Limbo</button>
-    <div class="controls-bar">
-      <span>WASD / Arrows: Move</span>
-      <span>Auto-Aim Holy Spears</span>
-      <span>F or +: Stress-Test (+100)</span>
-      <span>O: Optimized / Naive</span>
-      <span>M: Audio</span>
-    </div>
+    <div class="controls-bar" id="start-controls"></div>
   </div>
 </div>
 
@@ -519,7 +535,7 @@
 <div id="levelup-overlay" class="overlay">
   <div class="modal">
     <div class="subtitle" id="levelup-sub">ASCENSION · CHOOSE A BLESSING</div>
-    <h2 style="margin:0;letter-spacing:4px;font-size:28px;color:var(--gold-bright);">LEVEL UP</h2>
+    <h2 id="levelup-title" style="margin:0;letter-spacing:4px;font-size:28px;color:var(--gold-bright);">LEVEL UP</h2>
     <div class="cards-grid" id="cards-grid"></div>
   </div>
 </div>
@@ -527,13 +543,13 @@
 <!-- Game Over Screen -->
 <div id="gameover-overlay" class="overlay">
   <div class="modal">
-    <div class="subtitle">THE PILGRIM HAS FALLEN</div>
-    <h2 style="margin:0;letter-spacing:6px;font-size:36px;color:var(--crimson-bright);">CONSUMED BY THE ABYSS</h2>
+    <div class="subtitle" id="go-subtitle">THE PILGRIM HAS FALLEN</div>
+    <h2 id="go-title" style="margin:0;letter-spacing:6px;font-size:36px;color:var(--crimson-bright);">CONSUMED BY THE ABYSS</h2>
     <div class="summary-grid">
-      <div class="summary-cell"><div class="s-k">Survival Time</div><div class="s-v" id="go-time">00:00</div></div>
-      <div class="summary-cell"><div class="s-k">Reached Circle</div><div class="s-v" id="go-circle">LIMBO</div></div>
-      <div class="summary-cell"><div class="s-k">Enemies Slain</div><div class="s-v" id="go-kills">0</div></div>
-      <div class="summary-cell"><div class="s-k">Souls Harvested</div><div class="s-v" id="go-souls">+0</div></div>
+      <div class="summary-cell"><div class="s-k" id="go-k-time">Survival Time</div><div class="s-v" id="go-time">00:00</div></div>
+      <div class="summary-cell"><div class="s-k" id="go-k-circle">Reached Circle</div><div class="s-v" id="go-circle">LIMBO</div></div>
+      <div class="summary-cell"><div class="s-k" id="go-k-kills">Enemies Slain</div><div class="s-v" id="go-kills">0</div></div>
+      <div class="summary-cell"><div class="s-k" id="go-k-souls">Souls Harvested</div><div class="s-v" id="go-souls">+0</div></div>
     </div>
     <div style="display:flex;gap:12px;justify-content:center;">
       <button class="btn-primary" id="btn-restart">Descend Again</button>
@@ -545,6 +561,157 @@
 <script>
 (() => {
   'use strict';
+
+  // =========================================================================
+  // 0. INTERNATIONALIZATION (EN / TR — LIVE TOGGLE [L] OR TOP BUTTON)
+  // =========================================================================
+  const LANG_KEY = 'inferno_lang_v1';
+  let lang = 'en';
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'tr' || saved === 'en') lang = saved;
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      lblFps: 'AVG FPS (0.5s):',
+      lblEnemies: 'ENEMIES:',
+      lblProjectiles: 'PROJECTILES:',
+      lblMs: 'FRAME TIME:',
+      lblChecks: 'PAIR CHECKS:',
+      engineOpt: 'ENGINE: OPTIMIZED v2',
+      engineNaive: 'ENGINE: NAIVE v1',
+      hotkeys: '[O] Mode · [F/+] +100',
+      vitality: 'PILGRIM VITALITY',
+      lvl: 'LVL',
+      kills: 'KILLS',
+      souls: 'SOULS',
+      controlsHint: 'WASD/Arrows: Move · F/+: +100 Enemies · O: Engine · L: TR/EN · M: Mute',
+      startSubtitle: 'Gothic Pixel Auto-Shooter · CSE 107 Make-Up Lab',
+      startQuote: '“Abandon all hope, ye who enter here.” — Move to survive. Your faith fires automatically.',
+      reliquaryTitle: 'Reliquary — Permanent Blessings',
+      reset: 'Reset',
+      btnStart: 'Descend Into Limbo',
+      startControls: ['WASD / Arrows: Move', 'Auto-Aim Holy Spears', 'F or +: Stress-Test (+100)', 'O: Optimized / Naive', 'L: EN / TR', 'M: Audio'],
+      lvlSub: 'ASCENSION · CHOOSE A BLESSING',
+      lvlSubBoss: 'BOSS VANQUISHED · RELIC BLESSING',
+      lvlSubBonus: 'BOSS RELIC · BONUS BLESSING',
+      lvlTitle: 'LEVEL UP',
+      rankWord: 'Rank',
+      goSub: 'THE PILGRIM HAS FALLEN',
+      goTitle: 'CONSUMED BY THE ABYSS',
+      goTime: 'Survival Time',
+      goCircle: 'Reached Circle',
+      goKills: 'Enemies Slain',
+      goSouls: 'Souls Harvested',
+      btnRestart: 'Descend Again',
+      btnMenu: 'Return to Reliquary',
+      modeSwitched: 'ENGINE MODE SWITCHED',
+      modeOptBanner: 'OPTIMIZED (POOL + GRID)',
+      modeNaiveBanner: 'NAIVE (O(N²) + FILLRECT)',
+      branches: { JUDGEMENT: 'JUDGEMENT', PENANCE: 'PENANCE', WRATH: 'WRATH', GRACE: 'GRACE' },
+      circles: [
+        { roman: 'CIRCLE I',  name: 'LIMBO' },
+        { roman: 'CIRCLE V',  name: 'WRATH' },
+        { roman: 'CIRCLE VI', name: 'HERESY' }
+      ],
+      bosses: {
+        charon:   { name: 'CHARON — FERRYMAN OF STYX', sub: 'GUARDIAN OF THE RIVER' },
+        minos:    { name: 'MINOS — JUDGE OF THE DAMNED', sub: 'SOVEREIGN OF THE SECOND CIRCLE' },
+        cerberus: { name: 'CERBERUS — THREE-HEADED HOUND', sub: 'WARDEN OF GLUTTONY' }
+      },
+      meta: {
+        vitality: { name: 'Sanctified Blood', desc: '+12 Starting Max HP / rank' },
+        might:    { name: 'Blessed Iron',     desc: '+10% Base Damage / rank' },
+        fortune:  { name: 'Gilded Omen',      desc: '+4% Base Crit / rank' },
+        stride:   { name: 'Pilgrim Stride',   desc: '+6% Move Speed / rank' }
+      },
+      perks: {
+        fated_strike:   { name: 'Fated Strike',    desc: '+12% Critical Hit Chance.' },
+        divine_verdict: { name: 'Divine Verdict',  desc: '+0.5x Critical Damage Multiplier.' },
+        smite:          { name: 'Smite of Heaven', desc: 'Critical hits erupt in a golden blast (AoE damage).' },
+        litany_nails:   { name: 'Litany of Nails', desc: '+20% Fire Rate.' },
+        split_spear:    { name: 'Split Spear',     desc: '+1 Extra Holy Spear per volley.' },
+        piercing_faith: { name: 'Piercing Faith',  desc: 'Spears pierce +1 additional sinner.' },
+        blood_fuel:     { name: 'Blood is Fuel',   desc: 'Restore vitality every few kills (faster each rank).' },
+        sacred_halo:    { name: 'Sacred Halo',     desc: 'Summons orbiting holy blades that sear nearby foes.' },
+        searing_bolt:   { name: 'Searing Bolt',    desc: '+25% Base Spear Damage.' },
+        swift_steps:    { name: 'Swift Steps',     desc: '+15% Movement Speed.' },
+        relic_magnet:   { name: 'Relic Magnet',    desc: '+45% XP Gem Pickup Radius.' },
+        vessel_light:   { name: 'Vessel of Light', desc: '+25 Max Vitality and heal 25 immediately.' }
+      }
+    },
+    tr: {
+      lblFps: 'ORT FPS (0.5s):',
+      lblEnemies: 'DÜŞMAN:',
+      lblProjectiles: 'MERMİ:',
+      lblMs: 'KARE SÜRESİ:',
+      lblChecks: 'ÇİFT KONTROLÜ:',
+      engineOpt: 'MOTOR: OPTİMİZE v2',
+      engineNaive: 'MOTOR: NAIVE v1',
+      hotkeys: '[O] Mod · [F/+] +100',
+      vitality: 'TÖVBEKÂR CANI',
+      lvl: 'SVY',
+      kills: 'LEŞ',
+      souls: 'RUH',
+      controlsHint: 'WASD/Oklar: Hareket · F/+: +100 Düşman · O: Motor · L: TR/EN · M: Ses',
+      startSubtitle: 'Gotik Piksel Oto-Nişancı · CSE 107 Telafi Labı',
+      startQuote: '“İçeri girenler, bütün umutları terk edin.” — Hayatta kalmak için kaç; inancın otomatik ateş eder.',
+      reliquaryTitle: 'Kutsallar Sandığı — Kalıcı Lütuf',
+      reset: 'Sıfırla',
+      btnStart: 'Limbo’ya İn',
+      startControls: ['WASD / Oklar: Hareket', 'Otomatik Kutsal Mızrak', 'F veya +: Stres Testi (+100)', 'O: Optimize / Naive', 'L: TR / EN', 'M: Ses'],
+      lvlSub: 'YÜKSELİŞ · BİR LÜTUF SEÇ',
+      lvlSubBoss: 'BOSS YENİLDİ · KUTSAL LÜTUF',
+      lvlSubBonus: 'BOSS SANDIĞI · EK LÜTUF',
+      lvlTitle: 'SEVİYE ATLADIN',
+      rankWord: 'Seviye',
+      goSub: 'TÖVBEKÂR DÜŞTÜ',
+      goTitle: 'UÇURUM SENİ YUTTU',
+      goTime: 'Hayatta Kalma Süresi',
+      goCircle: 'Ulaşılan Çember',
+      goKills: 'Yok Edilen Günahkâr',
+      goSouls: 'Toplanan Ruh',
+      btnRestart: 'Tekrar İn',
+      btnMenu: 'Sandığa Dön',
+      modeSwitched: 'MOTOR MODU DEĞİŞTİ',
+      modeOptBanner: 'OPTİMİZE (HAVUZ + IZGARA)',
+      modeNaiveBanner: 'NAIVE (O(N²) + FİLLRECT)',
+      branches: { JUDGEMENT: 'YARGI', PENANCE: 'KEFARET', WRATH: 'GAZAP', GRACE: 'LÜTUF' },
+      circles: [
+        { roman: 'I. ÇEMBER',  name: 'LİMBO' },
+        { roman: 'V. ÇEMBER',  name: 'GAZAP' },
+        { roman: 'VI. ÇEMBER', name: 'SAPKINLIK' }
+      ],
+      bosses: {
+        charon:   { name: 'CHARON — STYX KAYIKÇISI', sub: 'NEHRİN MUHAFIZI' },
+        minos:    { name: 'MINOS — CEHENNEM YARGICI', sub: 'İKİNCİ ÇEMBERİN EFENDİSİ' },
+        cerberus: { name: 'CERBERUS — ÜÇ BAŞLI TAZI', sub: 'OBURLUK BEKÇİSİ' }
+      },
+      meta: {
+        vitality: { name: 'Kutsanmış Kan',    desc: '+12 Başlangıç Canı / seviye' },
+        might:    { name: 'Mübarek Demir',    desc: '+%10 Taban Hasar / seviye' },
+        fortune:  { name: 'Altın Kehanet',    desc: '+%4 Kritik Şansı / seviye' },
+        stride:   { name: 'Hacı Adımı',       desc: '+%6 Hareket Hızı / seviye' }
+      },
+      perks: {
+        fated_strike:   { name: 'Kader Darbesi',   desc: '+%12 Kritik Vuruş İhtimali.' },
+        divine_verdict: { name: 'İlahi Hüküm',     desc: '+0.5x Kritik Hasar Çarpanı.' },
+        smite:          { name: 'Gök Gazabı',      desc: 'Kritik vuruşlar altın ışık patlamasıyla alan hasarı verir.' },
+        litany_nails:   { name: 'Çivi Ayini',      desc: '+%20 Ateş Hızı.' },
+        split_spear:    { name: 'Çifte Mızrak',    desc: 'Her atışta +1 ekstra Kutsal Mızrak.' },
+        piercing_faith: { name: 'Delici İnanç',    desc: 'Mızraklar +1 fazla günahkârı delip geçer.' },
+        blood_fuel:     { name: 'Kan Yakıttır',    desc: 'Her birkaç öldürmede can yeniler (seviyeyle hızlanır).' },
+        sacred_halo:    { name: 'Kutsal Hale',     desc: 'Etrafında dönen kutsal bıçaklar yakındakileri yakar.' },
+        searing_bolt:   { name: 'Yakıcı Mızrak',   desc: '+%25 Taban Mızrak Hasarı.' },
+        swift_steps:    { name: 'Çevik Adımlar',   desc: '+%15 Hareket Hızı.' },
+        relic_magnet:   { name: 'Kutsal Mıknatıs', desc: '+%45 XP Taşı Çekim Menzili.' },
+        vessel_light:   { name: 'Işık Kadehi',     desc: '+25 Maksimum Can ve anında 25 iyileşme.' }
+      }
+    }
+  };
+
+  const T = () => I18N[lang];
 
   // =========================================================================
   // 1. ENGINE MODE (LIVE TOGGLE [O]: OPTIMIZED v2 vs NAIVE v1)
@@ -630,154 +797,349 @@
   })();
 
   // =========================================================================
-  // 4. PIXEL ART MATRICES & OFFSCREEN SPRITE CACHE
+  // 4. HIGH-DETAIL GOTHIC PIXEL ART (SHADED + 2-FRAME ANIM + LEFT/RIGHT CACHE)
   // =========================================================================
   const PALETTE = {
     '.': null,
-    'k': '#141118',
-    'd': '#2a2230',
-    's': '#4b3f56',
-    'r': '#9e1c22',
-    'R': '#ef4444',
-    'g': '#d9a74a',
-    'G': '#ffe599',
-    'w': '#efe6d5',
-    'm': '#9c8f82',
-    'p': '#5b4b6e',
-    'P': '#8a76a3',
-    'b': '#6e2c23',
-    'f': '#f97316',
-    'c': '#38bdf8'
+    'o': '#0b080d', // deep gothic outline
+    'k': '#1b1622', // obsidian iron
+    'd': '#2f2738', // dark steel / robe shadow
+    's': '#534761', // steel midtone
+    'S': '#7e7191', // steel specular highlight
+    'c': '#5c1118', // dark dried blood cloak
+    'r': '#a31c24', // crimson cloak
+    'R': '#ef4444', // bright crimson / demon eye
+    'f': '#f97316', // hellfire orange
+    'g': '#b8832b', // antique bronze-gold
+    'G': '#f4c85b', // cathedral gold
+    'Y': '#fff2b2', // radiant halo core
+    'w': '#eee5d5', // bone / ivory highlight
+    'm': '#b8ab9a', // weathered marble / bone mid
+    'M': '#7c7065', // bone / stone shadow
+    'p': '#3c2e54', // shade deep violet
+    'P': '#6e5791', // shade mid violet
+    'l': '#a892c9', // spectral lavender glow
+    'b': '#4d1e1b', // burnt rust robe
+    'B': '#7d332a', // rust highlight
+    't': '#22d3ee', // styx spectral cyan
+    'T': '#a5f3fc'  // styx bright soul glow
   };
 
+  // Rich shaded 16x16 to 24x24 gothic pixel art with 2-frame walk/float animation
   const SPRITES = {
+    // THE PILGRIM — Pointed gothic helm (Blasphemous/Penitent style), radiant halo, crimson cloak
     player: [
-      '....GGGG....',
-      '...G....G...',
-      '....kkkk....',
-      '...kwwwwk...',
-      '...kwkwwk...',
-      '..rrddddrr..',
-      '.rrrddddrrr.',
-      '.rrkdgddkrr.',
-      '.rrkddddkrr.',
-      '..rkddddkr..',
-      '...kddddk...',
-      '...kk..kk...'
+      [
+        '....oGYYYYGo....',
+        '...oG......Go...',
+        '......oGGo......',
+        '.....okSSko.....',
+        '....okSssSko....',
+        '....okwoowko....',
+        '...ccokddkocc...',
+        '..crroGddGorro..',
+        '.crroddGGddorro.',
+        '.crokddGGddkorc.',
+        '..cokddddddkoc..',
+        '..cckddSSddkcc..',
+        '...okddkkddko...',
+        '...okdko.kdko...',
+        '...okko...kko...',
+        '....oo.....oo...'
+      ],
+      [
+        '.....oGYYGo.....',
+        '...oG......Go...',
+        '......oGGo......',
+        '.....okSSko.....',
+        '....okSssSko....',
+        '....okwoowko....',
+        '...ccokddkocc...',
+        '..crroGddGorro..',
+        '.crroddGGddorro.',
+        '.crokddGGddkorc.',
+        '..cokddddddkoc..',
+        '...ckddSSddkc...',
+        '...okddkkddko...',
+        '....okdkokdko...',
+        '....okko.okko...',
+        '.....oo...oo....'
+      ]
     ],
+    // WRETCH — Hunched spectral shadow fiend with glowing eyes and claws
     wretch: [
-      '...pppp...',
-      '..pPPPPp..',
-      '.pPwPPwPp.',
-      '.pPPPPPPp.',
-      '..pppppp..',
-      '.ppkppkpp.',
-      '..pp..pp..',
-      '.p......p.'
+      [
+        '....oooo....',
+        '..oopPPpoo..',
+        '.opPlllPPpo.',
+        '.opToooTppo.',
+        '.opPPPPPPpo.',
+        'ooppPkkPppoo',
+        'op.opPPpo.po',
+        'o..opPPpo..o',
+        '...op..po...',
+        '..op....po..',
+        '..o......o..'
+      ],
+      [
+        '....oooo....',
+        '..oopPPpoo..',
+        '.opPlllPPpo.',
+        '.opToooTppo.',
+        '.opPPPPPPpo.',
+        '.oppPkkPppo.',
+        'oop.pPPp.poo',
+        'o..opPPpo..o',
+        '....oppo....',
+        '...op..po...',
+        '...o....o...'
+      ]
     ],
+    // HUSK — Cracked ivory skull mask, exposed ribcage, tattered rust-crimson shroud (ULTRAKILL vibe)
     husk: [
-      '...kkkk...',
-      '..kwwwwk..',
-      '..kwkwwk..',
-      '..kwwwwk..',
-      '.kbbbbbbk.',
-      '.kbbrrbbk.',
-      '.kbbbbbbk.',
-      '..kbbbbk..',
-      '..kk..kk..',
-      '..k....k..'
+      [
+        '....oooooo....',
+        '...omwwwwmo...',
+        '..omwwoowwmo..',
+        '..omRooRoMmo..',
+        '...omwMMwmo...',
+        '..oobmwwmboo..',
+        '.obBbwMMwbBbo.',
+        '.obBbmwwmbBbo.',
+        '.obbBMmmMBbbo.',
+        '..obBbbbbBbo..',
+        '..obbbccbbbo..',
+        '...obb..bbo...',
+        '..oob....boo..',
+        '..oo......oo..'
+      ],
+      [
+        '....oooooo....',
+        '...omwwwwmo...',
+        '..omwwoowwmo..',
+        '..omRooRoMmo..',
+        '...omwMMwmo...',
+        '..oobmwwmboo..',
+        '.obBbwMMwbBbo.',
+        '.obBbmwwmbBbo.',
+        '.obbBMmmMBbbo.',
+        '..obBbbbbBbo..',
+        '...obbccbbo...',
+        '...obb..bbo...',
+        '...oob..boo...',
+        '...oo....oo...'
+      ]
     ],
+    // INQUISITOR BRUTE — Horned iron cathedral juggernaut with crimson-gold cross cuirass
     brute: [
-      '....kkkkkk....',
-      '..kkddddddkk..',
-      '.kddksssskddk.',
-      '.kdkkRkkRkkdk.',
-      'kddddddddddddk',
-      'kdddddggdddddk',
-      'kdddkggggkdddk',
-      'kdddddggdddddk',
-      'kdddddRRdddddk',
-      '.kddddddddddk.',
-      '.kdddkddkdddk.',
-      '..kkdk..kdkk..',
-      '..kkk....kkk..'
+      [
+        '..oo........oo..',
+        '.oSoo.oooo.ooSo.',
+        '.oSkoosSSsookSo.',
+        '..ookssddsskoo..',
+        '..okdRRddRRdko..',
+        '.ookddddddddkoo.',
+        'okSSddgGGgddSSko',
+        'okSddgGrrGgddSko',
+        'okddgGRrrRGgddko',
+        'okdddgGrrGgdddko',
+        '.okdddgGGgdddko.',
+        '.okddddggddddko.',
+        '..okdddkkdddko..',
+        '..okddko.kddko..',
+        '..okSko...kSko..',
+        '..oooo.....oooo.'
+      ],
+      [
+        '..oo........oo..',
+        '.oSoo.oooo.ooSo.',
+        '.oSkoosSSsookSo.',
+        '..ookssddsskoo..',
+        '..okdRRddRRdko..',
+        '.ookddddddddkoo.',
+        'okSSddgGGgddSSko',
+        'okSddgGrrGgddSko',
+        'okddgGRrrRGgddko',
+        'okdddgGrrGgdddko',
+        '.okdddgGGgdddko.',
+        '.okddddggddddko.',
+        '..okdddkkdddko..',
+        '...okddkokddko..',
+        '...okSko.okSko..',
+        '...oooo...oooo..'
+      ]
     ],
+    // FALLEN SERAPH — Scorched six-wing fallen angel with burning eyes & golden halo shards
     seraph: [
-      'G..........G',
-      'gG..kkkk..Gg',
-      '.gGkwwwwkGg.',
-      '..kwwRRwwk..',
-      '.gGkddddkGg.',
-      'gG.kdrddk.Gg',
-      'G..kddddk..G',
-      '...kdkkdk...',
-      '...k....k...'
+      [
+        'oG............Go',
+        'oGYo..oGGo..oYGo',
+        '.oGYoomwwmooYGo.',
+        '..oGomwRRwmoGo..',
+        'oG.oGmmwwmmGo.Go',
+        'oGYo.okrrko.oYGo',
+        '.oGooGdkkdGooGo.',
+        '..oo.okddko.oo..',
+        '.....okrrko.....',
+        '....oG.kk.Go....',
+        '....o..oo..o....'
+      ],
+      [
+        '................',
+        'oG....oGGo....Go',
+        'oGYo.omwwmo.oYGo',
+        '.oGYomwRRwmoYGo.',
+        '..oGommwwmmoGo..',
+        'oG.oGokrrkoGo.Go',
+        'oGYo.GdkkdG.oYGo',
+        '.oG..okddko..Go.',
+        '.....okrrko.....',
+        '.....oGkkGo.....',
+        '......oooo......'
+      ]
     ],
+    // BOSS 1: CHARON — Hooded Ferryman of Styx with spectral cyan lantern-eyes and long golden oar/scythe
     charon: [
-      '......kkkkkk......',
-      '....kkddddddkk....',
-      '...kddddddddddk...',
-      '..kddkkkkkkkkddk..',
-      '..kdkkGkkkkGkkdk..',
-      '..kdkkkkkkkkkkdk..',
-      '.kdddkcccccckdddkg',
-      '.kddddkcccckddddkg',
-      'kdddddddddddddddkg',
-      'kddkddddddddddkdkg',
-      'kddkdddcddcdddkdkg',
-      'kddkddddddddddkdkg',
-      '.kddkddddddddkddkg',
-      '.kddkddddddddkddkg',
-      '..kddddddddddddk.g',
-      '..kddkddddddkddk.G',
-      '...kkddddddddkk..G',
-      '....kkkkkkkkkk....'
+      [
+        '.......oooooooo.....oG',
+        '.....ookddddddkoo..oGY',
+        '....okddssssssddko.oG.',
+        '...okddsoooooosddkoG..',
+        '...okdsoooooooosdkG...',
+        '...okdoTTooooTTodko...',
+        '...okdoooooooooooko...',
+        '..ookddkttTTttkddkoo..',
+        '.okdddskttttttksdddko.',
+        'okddddskkttttkksddddko',
+        'okddskdddkttkdddkdddkG',
+        'okddskddddddddddkdddkG',
+        'okddskdddtddtdddkdddkG',
+        '.okdskddddddddddkddkoG',
+        '.okddkddddddddddkddko.',
+        '..okdkddddddddddkdkog.',
+        '..okdkddkddddkddkdkog.',
+        '...ookddkddddkddkoog..',
+        '....okddddddddddkoo...',
+        '.....oookkkkkkooo.....'
+      ],
+      [
+        '.......oooooooo....oGY',
+        '.....ookddddddkoo..oG.',
+        '....okddssssssddko.oG.',
+        '...okddsoooooosddkoG..',
+        '...okdsoooooooosdkG...',
+        '...okdoTTooooTTodko...',
+        '...okdoooooooooooko...',
+        '..ookddkttTTttkddkoo..',
+        '.okdddskttttttksdddko.',
+        'okddddskkttttkksddddko',
+        'okddskdddkttkdddkdddkG',
+        'okddskddddddddddkdddkG',
+        'okddskdddtddtdddkdddkG',
+        '.okdskddddddddddkddkoG',
+        '..okdkddddddddddkdkog.',
+        '..okdkddddddddddkdkog.',
+        '...okdddkddddkdddkoog.',
+        '...ookddkddddkddkoog..',
+        '....oookddddddkooo....',
+        '......oooooooooo......'
+      ]
     ],
+    // BOSS 2: MINOS — Marble Judge of the Damned with towering cathedral crown & hollow void face
     minos: [
-      '....G..GG..G....',
-      '....gGGGGGGg....',
-      '....gggggggg....',
-      '...kmmmmmmmmk...',
-      '..kmwwwwwwwwmk..',
-      '..kmwkkkkkkwmk..',
-      '..kmwkkkkkkwmk..',
-      '..kmwwwwwwwwmk..',
-      '.kmmwwwwwwwwmmk.',
-      '.kmmwkkwwkkwmmk.',
-      'kmmmwwwwwwwwmmmk',
-      'kmmkwwwwwwwwkmmk',
-      'kmmkwwkkkkwwkmmk',
-      '.kmmwwwwwwwwmmk.',
-      '.kmmkmmmmmmkmmk.',
-      '..kmmkmmmmkmmk..',
-      '..kkk......kkk..'
+      [
+        '....oY..oYYo..Yo....',
+        '....oGooGYYGooGo....',
+        '....oGGGGGGGGGGoo...',
+        '....ogggggggggggo...',
+        '...oommwwwwwwmmoo...',
+        '..omwwwwwwwwwwwwmo..',
+        '..omwwoooooooowwmo..',
+        '..omwwoooooooowwmo..',
+        '..omwwoooooooowwmo..',
+        '..ommmwwwwwwwwmmmo..',
+        '.ommMMmwwwwwwmMMmmo.',
+        'ommmMmwwoooowwmMmmmo',
+        'ommMmwGwwwwwwGwmMmmo',
+        'ommMmwGGwwwwGGwmMmmo',
+        '.ommMmwGwwwwGwmMmmo.',
+        '.ommMMmwwwwwwmMMmmo.',
+        '..ommMMmMMMMmMMmmo..',
+        '..ommMMmo..omMMmmo..',
+        '..omMMmo....omMMmo..',
+        '..ooooo......ooooo..'
+      ],
+      [
+        '....oG..oYYo..Go....',
+        '....oYooGYYGooYo....',
+        '....oGGGGGGGGGGoo...',
+        '....ogggggggggggo...',
+        '...oommwwwwwwmmoo...',
+        '..omwwwwwwwwwwwwmo..',
+        '..omwwoooooooowwmo..',
+        '..omwwoooooooowwmo..',
+        '..omwwoooooooowwmo..',
+        '..ommmwwwwwwwwmmmo..',
+        '.ommMMmwwwwwwmMMmmo.',
+        'ommmMmwwoooowwmMmmmo',
+        'ommMmwGwwwwwwGwmMmmo',
+        'ommMmwGGwwwwGGwmMmmo',
+        '.ommMmwGwwwwGwmMmmo.',
+        '.ommMMmwwwwwwmMMmmo.',
+        '..ommMMmMMMMmMMmmo..',
+        '...ommMMmoomMMmmo...',
+        '...omMMmo..omMMmo...',
+        '...ooooo....ooooo...'
+      ]
     ],
+    // BOSS 3: CERBERUS — Three-headed obsidian-crimson hound with blazing hellfire eyes & jaws
     cerberus: [
-      '.kk....kkkk....kk.',
-      'kRRk..kRRRRk..kRRk',
-      'kRfk.kRRffRRk.kfRk',
-      'kRRk.kRRRRRRk.kRRk',
-      '.kddkkddddddkkddk.',
-      '.kdddddddddddddRk.',
-      'kddddrdddddddrdddk',
-      'kdddrRRddddRRrdddk',
-      'kddddrdddddddrdddk',
-      'kddddddddddddddddk',
-      'kddkddddddddddkddk',
-      '.kdkddddddddddkdk.',
-      '.kdkkddddddddkkdk.',
-      '..kk..kk..kk..kk..'
+      [
+        '.ooo.....oooo.....ooo.',
+        'okRko...okRRko...okRko',
+        'oRYRko.okRYYRko.okRYRo',
+        'okRRkkoookRRkoookkRRko',
+        'okfRkkdddddddddkkRfko.',
+        '.okkkdddddddddddkkko..',
+        '.okdddddrrrrrddddko...',
+        'okddddrrRRRRRrrdddko..',
+        'okdddrRRffYffRRrdddko.',
+        'okdddrRRfYYYfRRrdddko.',
+        'okddddrrRRRRRrrddddko.',
+        'okddddddrrrrrddddddko.',
+        '.okddkddddddddddkddko.',
+        '.okddkddkddddkddkddko.',
+        '..okko..okddko..okko..',
+        '..ooo....oooo....ooo..'
+      ],
+      [
+        '.ooo.....oooo.....ooo.',
+        'okRko...okRRko...okRko',
+        'oRffko.okRffRko.okffRo',
+        'okRRkkoookRRkoookkRRko',
+        'okYRkkdddddddddkkRYko.',
+        '.okkkdddddddddddkkko..',
+        '.okdddddrrrrrddddko...',
+        'okddddrrRRRRRrrdddko..',
+        'okdddrRRfYYYfRRrdddko.',
+        'okdddrRRffYffRRrdddko.',
+        'okddddrrRRRRRrrddddko.',
+        'okddddddrrrrrddddddko.',
+        '.okddkddddddddddkddko.',
+        '..okdkddkddddkddkdko..',
+        '...okko.okddko.okko...',
+        '...ooo...oooo...ooo...'
+      ]
     ]
   };
 
-  // Pre-bake integer-sized Offscreen Sprite Cache (Normal + White Flash)
+  // Pre-bake integer-sized Offscreen Sprite Cache: 2 animation frames × (right/left) × (normal/flash)
   const SPRITE_SIZES = {
     player: 3, wretch: 3, husk: 3, brute: 3, seraph: 3, charon: 4, minos: 4, cerberus: 4
   };
   const SPRITE_CACHE = Object.create(null);
 
-  function bakeSprite(key, pxSize, flashWhite) {
-    const mat = SPRITES[key];
+  function bakeMatrix(mat, pxSize, flashWhite, flipX) {
     const rows = mat.length;
     const cols = mat[0].length;
     const off = document.createElement('canvas');
@@ -790,8 +1152,9 @@
       for (let c = 0; c < cols; c++) {
         const ch = row[c];
         if (ch === '.') continue;
-        octx.fillStyle = flashWhite ? '#ffffff' : PALETTE[ch];
-        octx.fillRect(c * pxSize, r * pxSize, pxSize, pxSize);
+        octx.fillStyle = flashWhite ? '#ffffff' : (PALETTE[ch] || '#ff00ff');
+        const drawC = flipX ? (cols - 1 - c) : c;
+        octx.fillRect(drawC * pxSize, r * pxSize, pxSize, pxSize);
       }
     }
     return off;
@@ -799,18 +1162,23 @@
 
   for (const key in SPRITE_SIZES) {
     const sz = SPRITE_SIZES[key];
-    const normal = bakeSprite(key, sz, false);
-    const flash = bakeSprite(key, sz, true);
+    const frames = SPRITES[key];
+    const bakedFrames = frames.map(mat => ({
+      rNorm: bakeMatrix(mat, sz, false, false),
+      lNorm: bakeMatrix(mat, sz, false, true),
+      rFlash: bakeMatrix(mat, sz, true, false),
+      lFlash: bakeMatrix(mat, sz, true, true)
+    }));
     SPRITE_CACHE[key] = {
-      normal,
-      flash,
-      hw: Math.floor(normal.width / 2),
-      hh: Math.floor(normal.height / 2)
+      frames: bakedFrames,
+      hw: Math.floor(bakedFrames[0].rNorm.width / 2),
+      hh: Math.floor(bakedFrames[0].rNorm.height / 2)
     };
   }
 
   // Naive pixel renderer (used only when toggled to NAIVE v1 mode)
-  function drawSpriteNaive(sprite, cx, cy, pixelSize, flashWhite) {
+  function drawSpriteNaive(spriteFrames, frameIdx, cx, cy, pixelSize, flashWhite, flipX) {
+    const sprite = spriteFrames[frameIdx];
     const rows = sprite.length;
     const cols = sprite[0].length;
     const ox = Math.floor(cx - (cols * pixelSize) / 2);
@@ -820,8 +1188,9 @@
       for (let c = 0; c < cols; c++) {
         const ch = row[c];
         if (ch === '.') continue;
-        ctx.fillStyle = flashWhite ? '#ffffff' : PALETTE[ch];
-        ctx.fillRect(ox + c * pixelSize, oy + r * pixelSize, pixelSize, pixelSize);
+        ctx.fillStyle = flashWhite ? '#ffffff' : (PALETTE[ch] || '#ff00ff');
+        const dc = flipX ? (cols - 1 - c) : c;
+        ctx.fillRect(ox + dc * pixelSize, oy + r * pixelSize, pixelSize, pixelSize);
       }
     }
   }
@@ -830,12 +1199,11 @@
   // 5. DANTE CIRCLES (+ CACHED FLOOR PATTERNS), ENEMIES, BOSSES, PERKS
   // =========================================================================
   const CIRCLES = [
-    { time: 0,   roman: 'CIRCLE I',  name: 'LIMBO',  bg: '#0c0a10', tile: '#15121d', line: '#221c2d', accent: '#8a76a3' },
-    { time: 45,  roman: 'CIRCLE V',  name: 'WRATH',  bg: '#13090b', tile: '#1e0e12', line: '#33151b', accent: '#dc2626' },
-    { time: 90,  roman: 'CIRCLE VI', name: 'HERESY', bg: '#140c08', tile: '#22140d', line: '#3d2214', accent: '#f59e0b' }
+    { time: 0,  bg: '#0c0a10', tile: '#15121d', line: '#221c2d', accent: '#8a76a3' },
+    { time: 45, bg: '#13090b', tile: '#1e0e12', line: '#33151b', accent: '#dc2626' },
+    { time: 90, bg: '#140c08', tile: '#22140d', line: '#3d2214', accent: '#f59e0b' }
   ];
 
-  // Pre-bake 256x256 seamless gothic cathedral floor pattern per Circle
   const FLOOR_PATTERNS = CIRCLES.map(c => {
     const pCanvas = document.createElement('canvas');
     pCanvas.width = 256;
@@ -864,25 +1232,16 @@
   });
 
   const ENEMY_TYPES = {
-    wretch: { sprite: 'wretch', px: 3, r: 10, hp: 18,  speed: 122, dmg: 8,  xp: 2,  souls: 1 },
-    husk:   { sprite: 'husk',   px: 3, r: 13, hp: 38,  speed: 78,  dmg: 12, xp: 4,  souls: 2 },
-    brute:  { sprite: 'brute',  px: 3, r: 20, hp: 115, speed: 48,  dmg: 22, xp: 10, souls: 5 },
-    seraph: { sprite: 'seraph', px: 3, r: 15, hp: 62,  speed: 138, dmg: 16, xp: 7,  souls: 4 }
+    wretch: { sprite: 'wretch', px: 3, r: 12, hp: 18,  speed: 122, dmg: 8,  xp: 2,  souls: 1 },
+    husk:   { sprite: 'husk',   px: 3, r: 15, hp: 38,  speed: 78,  dmg: 12, xp: 4,  souls: 2 },
+    brute:  { sprite: 'brute',  px: 3, r: 21, hp: 115, speed: 48,  dmg: 22, xp: 10, souls: 5 },
+    seraph: { sprite: 'seraph', px: 3, r: 16, hp: 62,  speed: 138, dmg: 16, xp: 7,  souls: 4 }
   };
 
   const BOSS_SCHEDULE = [
-    {
-      time: 45, id: 'charon', name: 'CHARON — FERRYMAN OF STYX', sub: 'GUARDIAN OF THE RIVER',
-      sprite: 'charon', px: 4, r: 32, hp: 850, speed: 62, dmg: 24, souls: 45
-    },
-    {
-      time: 90, id: 'minos', name: 'MINOS — JUDGE OF THE DAMNED', sub: 'SOVEREIGN OF THE SECOND CIRCLE',
-      sprite: 'minos', px: 4, r: 34, hp: 1500, speed: 76, dmg: 28, souls: 75
-    },
-    {
-      time: 135, id: 'cerberus', name: 'CERBERUS — THREE-HEADED HOUND', sub: 'WARDEN OF GLUTTONY',
-      sprite: 'cerberus', px: 4, r: 38, hp: 2400, speed: 68, dmg: 32, souls: 120
-    }
+    { time: 45,  id: 'charon',   sprite: 'charon',   px: 4, r: 34, hp: 850,  speed: 62, dmg: 24, souls: 45 },
+    { time: 90,  id: 'minos',    sprite: 'minos',    px: 4, r: 36, hp: 1500, speed: 76, dmg: 28, souls: 75 },
+    { time: 135, id: 'cerberus', sprite: 'cerberus', px: 4, r: 38, hp: 2400, speed: 68, dmg: 32, souls: 120 }
   ];
 
   const BRANCH_COLORS = {
@@ -893,27 +1252,27 @@
   };
 
   const PERKS = [
-    { id: 'fated_strike',   branch: 'JUDGEMENT', name: 'Fated Strike',    max: 5, desc: '+12% Critical Hit Chance.', apply: p => { p.critChance += 0.12; } },
-    { id: 'divine_verdict', branch: 'JUDGEMENT', name: 'Divine Verdict',  max: 5, desc: '+0.5x Critical Damage Multiplier.', apply: p => { p.critMult += 0.5; } },
-    { id: 'smite',          branch: 'JUDGEMENT', name: 'Smite of Heaven', max: 4, desc: 'Critical hits erupt in a golden blast (AoE damage).', apply: p => { p.smiteLevel += 1; } },
-    { id: 'litany_nails',   branch: 'PENANCE',   name: 'Litany of Nails', max: 5, desc: '+20% Fire Rate.', apply: p => { p.fireRate *= 1.20; } },
-    { id: 'split_spear',    branch: 'PENANCE',   name: 'Split Spear',     max: 4, desc: '+1 Extra Holy Spear per volley.', apply: p => { p.projectiles += 1; } },
-    { id: 'piercing_faith', branch: 'PENANCE',   name: 'Piercing Faith',  max: 4, desc: 'Spears pierce +1 additional sinner.', apply: p => { p.pierce += 1; } },
-    { id: 'blood_fuel',     branch: 'WRATH',     name: 'Blood is Fuel',   max: 4, desc: 'Restore vitality every few kills (faster each rank).', apply: p => { p.bloodFuelLevel += 1; } },
-    { id: 'sacred_halo',    branch: 'WRATH',     name: 'Sacred Halo',     max: 4, desc: 'Summons orbiting holy blades that sear nearby foes.', apply: p => { p.haloLevel += 1; } },
-    { id: 'searing_bolt',   branch: 'WRATH',     name: 'Searing Bolt',    max: 5, desc: '+25% Base Spear Damage.', apply: p => { p.damage = Math.round(p.damage * 1.25); } },
-    { id: 'swift_steps',    branch: 'GRACE',     name: 'Swift Steps',     max: 5, desc: '+15% Movement Speed.', apply: p => { p.speed *= 1.15; } },
-    { id: 'relic_magnet',   branch: 'GRACE',     name: 'Relic Magnet',    max: 4, desc: '+45% XP Gem Pickup Radius.', apply: p => { p.pickupRadius *= 1.45; } },
-    { id: 'vessel_light',   branch: 'GRACE',     name: 'Vessel of Light', max: 5, desc: '+25 Max Vitality and heal 25 immediately.', apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 25); } }
+    { id: 'fated_strike',   branch: 'JUDGEMENT', max: 5, apply: p => { p.critChance += 0.12; } },
+    { id: 'divine_verdict', branch: 'JUDGEMENT', max: 5, apply: p => { p.critMult += 0.5; } },
+    { id: 'smite',          branch: 'JUDGEMENT', max: 4, apply: p => { p.smiteLevel += 1; } },
+    { id: 'litany_nails',   branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.20; } },
+    { id: 'split_spear',    branch: 'PENANCE',   max: 4, apply: p => { p.projectiles += 1; } },
+    { id: 'piercing_faith', branch: 'PENANCE',   max: 4, apply: p => { p.pierce += 1; } },
+    { id: 'blood_fuel',     branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; } },
+    { id: 'sacred_halo',    branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
+    { id: 'searing_bolt',   branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.25); } },
+    { id: 'swift_steps',    branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.15; } },
+    { id: 'relic_magnet',   branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.45; } },
+    { id: 'vessel_light',   branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 25); } }
   ];
 
   // Meta Reliquary (localStorage)
   const META_KEY = 'inferno_reliquary_v1';
   const META_DEFS = [
-    { id: 'vitality', name: 'Sanctified Blood', desc: '+12 Starting Max HP / rank', max: 5, baseCost: 20 },
-    { id: 'might',    name: 'Blessed Iron',     desc: '+10% Base Damage / rank',   max: 5, baseCost: 25 },
-    { id: 'fortune',  name: 'Gilded Omen',      desc: '+4% Base Crit / rank',      max: 5, baseCost: 30 },
-    { id: 'stride',   name: 'Pilgrim Stride',   desc: '+6% Move Speed / rank',     max: 5, baseCost: 20 }
+    { id: 'vitality', max: 5, baseCost: 20 },
+    { id: 'might',    max: 5, baseCost: 25 },
+    { id: 'fortune',  max: 5, baseCost: 30 },
+    { id: 'stride',   max: 5, baseCost: 20 }
   ];
 
   function loadMeta() {
@@ -964,9 +1323,9 @@
   let nextEnemyUid = 1;
 
   const enemyPool = new ObjectPool(() => ({
-    uid: 0, type: 'wretch', isBoss: false, bossName: '', sprite: 'wretch', px: 3,
-    x: 0, y: 0, r: 10, hp: 10, maxHp: 10, speed: 80, dmg: 10, xp: 2, souls: 1,
-    hitFlash: 0, haloCd: 0, alive: false, queryStamp: 0,
+    uid: 0, type: 'wretch', isBoss: false, sprite: 'wretch', px: 3,
+    x: 0, y: 0, r: 12, hp: 10, maxHp: 10, speed: 80, dmg: 10, xp: 2, souls: 1,
+    hitFlash: 0, haloCd: 0, alive: false, queryStamp: 0, facingLeft: false, animSeed: 0,
     abilityTimer: 0, dashVx: 0, dashVy: 0, dashTime: 0, chargeTime: 0, chargeAngle: 0
   }), 2500);
 
@@ -1009,7 +1368,6 @@
       this.stamp = 0;
     }
     _key(cx, cy) {
-      // Integer bit-packed hash key (no string allocation)
       return ((cx & 0xffff) << 16) | (cy & 0xffff);
     }
     clear() {
@@ -1065,8 +1423,8 @@
   }
 
   const spatialGrid = new SpatialHashGrid();
-  const queryBuffer = []; // Reused scratch array for spatial queries (zero alloc)
-  const smiteQueryBuffer = []; // Separate buffer so Smite AoE never overwrites active projectile iteration
+  const queryBuffer = [];
+  const smiteQueryBuffer = [];
 
   // =========================================================================
   // 8. GAME STATE & HUD REFERENCES
@@ -1084,11 +1442,13 @@
   let screenShake = 0;
   let pendingLevelUps = 0;
   let bannerTimer = 0;
+  let currentLevelUpReason = 'normal';
 
   const frameSamples = [];
   let lastFrameNow = performance.now();
   let hudUpdateAccum = 0;
 
+  const elLangBtn = document.getElementById('lang-toggle');
   const elFps = document.getElementById('hud-fps');
   const elEnemies = document.getElementById('hud-enemies');
   const elProjectiles = document.getElementById('hud-projectiles');
@@ -1130,38 +1490,95 @@
   }
 
   function updateModeHUD() {
+    const t = T();
     if (useOptimized) {
-      elMode.textContent = 'ENGINE: OPTIMIZED v2';
+      elMode.textContent = t.engineOpt;
       elMode.className = 'mode-opt';
     } else {
-      elMode.textContent = 'ENGINE: NAIVE v1';
+      elMode.textContent = t.engineNaive;
       elMode.className = 'mode-naive';
+    }
+    document.getElementById('hud-hotkeys').textContent = t.hotkeys;
+  }
+
+  function applyLanguage() {
+    const t = T();
+    document.documentElement.lang = lang;
+    elLangBtn.textContent = lang === 'tr' ? 'TR · EN' : 'EN · TR';
+    document.getElementById('lbl-fps').textContent = t.lblFps;
+    document.getElementById('lbl-enemies').textContent = t.lblEnemies;
+    document.getElementById('lbl-projectiles').textContent = t.lblProjectiles;
+    document.getElementById('lbl-ms').textContent = t.lblMs;
+    document.getElementById('lbl-checks').textContent = t.lblChecks;
+    document.getElementById('lbl-vitality').textContent = t.vitality;
+    document.getElementById('controls-hint').textContent = t.controlsHint;
+    document.getElementById('start-subtitle').textContent = t.startSubtitle;
+    document.getElementById('start-quote').textContent = t.startQuote;
+    document.getElementById('reliquary-title').textContent = t.reliquaryTitle;
+    document.getElementById('btn-reset-meta').textContent = t.reset;
+    document.getElementById('btn-start').textContent = t.btnStart;
+    document.getElementById('levelup-title').textContent = t.lvlTitle;
+    document.getElementById('go-subtitle').textContent = t.goSub;
+    document.getElementById('go-title').textContent = t.goTitle;
+    document.getElementById('go-k-time').textContent = t.goTime;
+    document.getElementById('go-k-circle').textContent = t.goCircle;
+    document.getElementById('go-k-kills').textContent = t.goKills;
+    document.getElementById('go-k-souls').textContent = t.goSouls;
+    document.getElementById('btn-restart').textContent = t.btnRestart;
+    document.getElementById('btn-to-menu').textContent = t.btnMenu;
+
+    const sc = document.getElementById('start-controls');
+    sc.innerHTML = t.startControls.map(s => `<span>${s}</span>`).join('');
+
+    updateModeHUD();
+    renderMetaUI();
+    if (player) {
+      updateBadgesUI();
+      const ct = t.circles[currentCircleIdx];
+      elCircle.textContent = `${ct.roman} · ${ct.name}`;
+      elLvlText.textContent = `${t.lvl} ${player.level}`;
+      elKillsText.textContent = `${t.kills} ${kills}`;
+      elSoulsRunText.textContent = `${t.souls} ${soulsEarned}`;
+    }
+    if (state === 'LEVELUP') renderLevelUpCards();
+    if (state === 'GAMEOVER') {
+      document.getElementById('go-circle').textContent = t.circles[currentCircleIdx].name;
     }
   }
 
+  function toggleLanguage() {
+    lang = lang === 'en' ? 'tr' : 'en';
+    try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+    applyLanguage();
+  }
+  elLangBtn.addEventListener('click', toggleLanguage);
+
   function toggleEngineMode() {
     useOptimized = !useOptimized;
-    frameSamples.length = 0; // Reset FPS window for clean comparison
+    frameSamples.length = 0;
     updateModeHUD();
-    showBanner('ENGINE MODE SWITCHED', useOptimized ? 'OPTIMIZED (POOL + GRID)' : 'NAIVE (O(N²) + FILLRECT)');
+    const t = T();
+    showBanner(t.modeSwitched, useOptimized ? t.modeOptBanner : t.modeNaiveBanner);
   }
 
   function renderMetaUI() {
-    document.getElementById('meta-souls').textContent = 'SOULS: ' + meta.souls;
+    const t = T();
+    document.getElementById('meta-souls').textContent = `${t.souls}: ${meta.souls}`;
     const grid = document.getElementById('meta-grid');
     grid.innerHTML = '';
     for (const def of META_DEFS) {
       const rank = meta.ranks[def.id] || 0;
       const cost = def.baseCost * (rank + 1);
       const maxed = rank >= def.max;
+      const info = t.meta[def.id];
       const div = document.createElement('div');
       div.className = 'meta-item';
       div.innerHTML = `
         <div>
-          <div class="m-name">${def.name} <span style="color:var(--gold)">(${rank}/${def.max})</span></div>
-          <div class="m-desc">${def.desc}</div>
+          <div class="m-name">${info.name} <span style="color:var(--gold)">(${rank}/${def.max})</span></div>
+          <div class="m-desc">${info.desc}</div>
         </div>
-        <button class="btn-secondary" ${maxed || meta.souls < cost ? 'disabled' : ''}>${maxed ? 'MAX' : cost + ' S'}</button>
+        <button class="btn-secondary" ${maxed || meta.souls < cost ? 'disabled' : ''}>${maxed ? 'MAX' : cost + ' ' + (lang === 'tr' ? 'R' : 'S')}</button>
       `;
       const btn = div.querySelector('button');
       btn.addEventListener('click', () => {
@@ -1190,7 +1607,7 @@
     const baseSpeed = 205 * (1 + (meta.ranks.stride || 0) * 0.06);
 
     player = {
-      x: 0, y: 0, r: 14,
+      x: 0, y: 0, r: 15,
       hp: baseHp, maxHp: baseHp,
       speed: baseSpeed, damage: baseDmg,
       fireRate: 2.3, fireCooldown: 0,
@@ -1200,7 +1617,7 @@
       haloLevel: 0, haloAngle: 0,
       pickupRadius: 86,
       level: 1, xp: 0, xpToNext: 18,
-      invuln: 0,
+      invuln: 0, facingLeft: false,
       perks: Object.create(null)
     };
 
@@ -1229,12 +1646,14 @@
     elGameHud.style.display = 'block';
     elBossWrap.style.display = 'none';
     updateBadgesUI();
-    showBanner('CIRCLE I', 'LIMBO');
+    const ct = T().circles[0];
+    showBanner(ct.roman, ct.name);
     state = 'PLAYING';
     lastFrameNow = performance.now();
   }
 
   function updateBadgesUI() {
+    const t = T();
     elBadges.innerHTML = '';
     for (const perk of PERKS) {
       const rank = player.perks[perk.id] || 0;
@@ -1242,7 +1661,7 @@
         const span = document.createElement('span');
         span.className = 'badge';
         span.style.borderColor = BRANCH_COLORS[perk.branch];
-        span.textContent = `${perk.name} Lv.${rank}`;
+        span.textContent = `${t.perks[perk.id].name} ${t.lvl}.${rank}`;
         elBadges.appendChild(span);
       }
     }
@@ -1279,7 +1698,6 @@
     e.uid = nextEnemyUid++;
     e.type = typeKey;
     e.isBoss = false;
-    e.bossName = '';
     e.sprite = def.sprite;
     e.px = def.px;
     e.x = x;
@@ -1295,6 +1713,8 @@
     e.haloCd = 0;
     e.alive = true;
     e.queryStamp = 0;
+    e.facingLeft = x > player.x;
+    e.animSeed = Math.random() * 10;
     e.abilityTimer = 0;
     e.dashTime = 0;
     e.chargeTime = 0;
@@ -1308,7 +1728,6 @@
     b.uid = nextEnemyUid++;
     b.type = template.id;
     b.isBoss = true;
-    b.bossName = template.name;
     b.sprite = template.sprite;
     b.px = template.px;
     b.x = player.x + Math.cos(angle) * dist;
@@ -1324,13 +1743,16 @@
     b.haloCd = 0;
     b.alive = true;
     b.queryStamp = 0;
+    b.facingLeft = b.x > player.x;
+    b.animSeed = 0;
     b.abilityTimer = 3.2;
     b.dashVx = 0;
     b.dashVy = 0;
     b.dashTime = 0;
     b.chargeTime = 0;
     b.chargeAngle = 0;
-    showBanner(template.sub, template.name);
+    const bText = T().bosses[template.id];
+    showBanner(bText.sub, bText.name);
     AudioEngine.bossSpawn();
     screenShake = 10;
   }
@@ -1343,14 +1765,37 @@
   }
 
   // =========================================================================
-  // 10. LEVEL-UP SYSTEM (SOFTLOCK-SAFE)
+  // 10. LEVEL-UP SYSTEM (SOFTLOCK-SAFE & LIVE-TRANSLATED)
   // =========================================================================
   let currentChoices = [];
 
-  function openLevelUp(titleSub) {
+  function renderLevelUpCards() {
+    const t = T();
+    const subKey = currentLevelUpReason === 'boss' ? t.lvlSubBoss
+      : currentLevelUpReason === 'bonus' ? t.lvlSubBonus : t.lvlSub;
+    document.getElementById('levelup-sub').textContent = subKey;
+    const grid = document.getElementById('cards-grid');
+    grid.innerHTML = '';
+    currentChoices.forEach((perk, i) => {
+      const curRank = player.perks[perk.id] || 0;
+      const pInfo = t.perks[perk.id];
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="c-key">${i + 1}</div>
+        <div class="branch" style="color:${BRANCH_COLORS[perk.branch]}">${t.branches[perk.branch]}</div>
+        <h3 class="c-title">${pInfo.name}</h3>
+        <div class="c-lvl">${t.rankWord} ${curRank} → ${curRank + 1} / ${perk.max}</div>
+        <div class="c-desc">${pInfo.desc}</div>
+      `;
+      card.addEventListener('click', () => choosePerk(i));
+      grid.appendChild(card);
+    });
+  }
+
+  function openLevelUp(reason) {
     const available = PERKS.filter(p => (player.perks[p.id] || 0) < p.max);
     if (available.length === 0) {
-      // Fix: never softlock in LEVELUP when all perks are maxed
       pendingLevelUps = 0;
       elLevelUp.style.display = 'none';
       state = 'PLAYING';
@@ -1358,6 +1803,7 @@
       return;
     }
 
+    currentLevelUpReason = reason || 'normal';
     const pool = available.slice();
     currentChoices = [];
     for (let i = 0; i < 3 && pool.length > 0; i++) {
@@ -1365,24 +1811,7 @@
       currentChoices.push(pool.splice(idx, 1)[0]);
     }
 
-    document.getElementById('levelup-sub').textContent = titleSub || 'ASCENSION · CHOOSE A BLESSING';
-    const grid = document.getElementById('cards-grid');
-    grid.innerHTML = '';
-    currentChoices.forEach((perk, i) => {
-      const curRank = player.perks[perk.id] || 0;
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="c-key">${i + 1}</div>
-        <div class="branch" style="color:${BRANCH_COLORS[perk.branch]}">${perk.branch}</div>
-        <h3 class="c-title">${perk.name}</h3>
-        <div class="c-lvl">Rank ${curRank} → ${curRank + 1} / ${perk.max}</div>
-        <div class="c-desc">${perk.desc}</div>
-      `;
-      card.addEventListener('click', () => choosePerk(i));
-      grid.appendChild(card);
-    });
-
+    renderLevelUpCards();
     elLevelUp.style.display = 'flex';
     state = 'LEVELUP';
     AudioEngine.levelUp();
@@ -1398,7 +1827,7 @@
 
     if (pendingLevelUps > 0) {
       pendingLevelUps--;
-      openLevelUp('BOSS RELIC · BONUS BLESSING');
+      openLevelUp('bonus');
     } else {
       state = 'PLAYING';
       lastFrameNow = performance.now();
@@ -1522,7 +1951,7 @@
       pendingLevelUps++;
       if (state === 'PLAYING') {
         pendingLevelUps--;
-        openLevelUp('BOSS VANQUISHED · RELIC BLESSING');
+        openLevelUp('boss');
       }
     } else {
       spawnGem(enemy.x, enemy.y, enemy.xp, enemy.xp >= 7);
@@ -1537,7 +1966,6 @@
     let bestD2 = 760 * 760;
 
     if (useOptimized) {
-      // Expanding ring search: only stop at inner 320px ring if a target lies inside the actual 320px circle
       const innerR2 = 320 * 320;
       let candidates = spatialGrid.queryRadius(player.x, player.y, 320, queryBuffer);
       let foundInInnerCircle = false;
@@ -1692,7 +2120,8 @@
       if (elapsed >= CIRCLES[i].time) {
         if (i !== currentCircleIdx) {
           currentCircleIdx = i;
-          showBanner(CIRCLES[i].roman, CIRCLES[i].name);
+          const ct = T().circles[i];
+          showBanner(ct.roman, ct.name);
         }
         break;
       }
@@ -1716,6 +2145,8 @@
     if (keys['KeyS'] || keys['ArrowDown']) my += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    if (mx < 0) player.facingLeft = true;
+    else if (mx > 0) player.facingLeft = false;
     if (mx !== 0 || my !== 0) {
       const inv = 1 / Math.hypot(mx, my);
       player.x += mx * inv * player.speed * dt;
@@ -1742,23 +2173,23 @@
       if (e.isBoss && updateBossAbility(e, dt)) continue;
       const dx = player.x - e.x;
       const dy = player.y - e.y;
+      if (dx < -1) e.facingLeft = true;
+      else if (dx > 1) e.facingLeft = false;
       const dist = Math.hypot(dx, dy) || 1;
       e.x += (dx / dist) * e.speed * dt;
       e.y += (dy / dist) * e.speed * dt;
     }
 
-    // Build spatial grid before separation & combat
+    // Separation
     if (useOptimized) {
       rebuildSpatialGrid();
-
-      // OPTIMIZED O(N) average enemy-enemy separation via Spatial Hash Grid
       for (let i = 0; i < enemies.length; i++) {
         const a = enemies[i];
         if (!a.alive) continue;
         const neighbors = spatialGrid.queryRadius(a.x, a.y, a.r + 24, queryBuffer);
         for (let j = 0; j < neighbors.length; j++) {
           const b = neighbors[j];
-          if (!b.alive || b.uid <= a.uid) continue; // Each pair checked once
+          if (!b.alive || b.uid <= a.uid) continue;
           pairChecksThisFrame++;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
@@ -1772,7 +2203,6 @@
               ny = dy / d;
               push = (minDist - d) * 0.5;
             } else {
-              // Deterministic fallback so coincident enemies never stay stacked
               const ang = (a.uid * 2.39996) % (Math.PI * 2);
               nx = Math.cos(ang);
               ny = Math.sin(ang);
@@ -1785,11 +2215,8 @@
           }
         }
       }
-
-      // Refresh grid positions after separation for exact combat queries
       rebuildSpatialGrid();
     } else {
-      // NAIVE O(N^2) enemy-enemy separation
       for (let i = 0; i < enemies.length; i++) {
         const a = enemies[i];
         if (!a.alive) continue;
@@ -1815,14 +2242,14 @@
       }
     }
 
-    // Auto-weapon fire (uses spatial grid in Optimized mode)
+    // Auto-weapon fire
     player.fireCooldown -= dt;
     if (player.fireCooldown <= 0) {
       fireAutoWeapon();
       player.fireCooldown += 1 / player.fireRate;
     }
 
-    // Sacred Halo orbiting blades
+    // Sacred Halo
     if (player.haloLevel > 0) {
       player.haloAngle += dt * (2.6 + player.haloLevel * 0.35);
       const orbs = 1 + player.haloLevel;
@@ -1877,7 +2304,7 @@
       }
     }
 
-    // Move projectiles & Projectile -> Enemy collision
+    // Projectile -> Enemy collision
     const projs = projPool.active;
     for (let i = 0; i < projs.length; i++) {
       const p = projs[i];
@@ -1891,7 +2318,7 @@
       }
 
       const candidates = useOptimized
-        ? spatialGrid.queryRadius(p.x, p.y, p.r + 38, queryBuffer)
+        ? spatialGrid.queryRadius(p.x, p.y, p.r + 40, queryBuffer)
         : enemies;
 
       for (let j = 0; j < candidates.length; j++) {
@@ -1918,7 +2345,7 @@
       }
     }
 
-    // Boss enemy projectiles
+    // Boss projectiles
     const eProjs = enemyProjPool.active;
     for (let i = 0; i < eProjs.length; i++) {
       const ep = eProjs[i];
@@ -1985,7 +2412,7 @@
           player.xp -= player.xpToNext;
           player.level++;
           player.xpToNext = Math.round(player.xpToNext * 1.28 + 8);
-          if (state === 'PLAYING') openLevelUp();
+          if (state === 'PLAYING') openLevelUp('normal');
           else pendingLevelUps++;
         }
       }
@@ -2006,52 +2433,35 @@
       ft.life -= dt;
     }
 
-    // In-place O(1) swap-remove pool compaction (ZERO array allocations!)
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      if (!enemies[i].alive) enemyPool.releaseAt(i);
-    }
-    for (let i = projs.length - 1; i >= 0; i--) {
-      if (!projs[i].alive) projPool.releaseAt(i);
-    }
-    for (let i = eProjs.length - 1; i >= 0; i--) {
-      if (!eProjs[i].alive) enemyProjPool.releaseAt(i);
-    }
-    for (let i = gems.length - 1; i >= 0; i--) {
-      if (!gems[i].alive) gemPool.releaseAt(i);
-    }
-    for (let i = pts.length - 1; i >= 0; i--) {
-      if (pts[i].life <= 0) particlePool.releaseAt(i);
-    }
-    for (let i = fts.length - 1; i >= 0; i--) {
-      if (fts[i].life <= 0) floatTextPool.releaseAt(i);
-    }
-    for (let i = teles.length - 1; i >= 0; i--) {
-      if (teles[i].life <= 0) telegraphPool.releaseAt(i);
-    }
+    // In-place O(1) swap-remove compaction
+    for (let i = enemies.length - 1; i >= 0; i--) if (!enemies[i].alive) enemyPool.releaseAt(i);
+    for (let i = projs.length - 1; i >= 0; i--) if (!projs[i].alive) projPool.releaseAt(i);
+    for (let i = eProjs.length - 1; i >= 0; i--) if (!eProjs[i].alive) enemyProjPool.releaseAt(i);
+    for (let i = gems.length - 1; i >= 0; i--) if (!gems[i].alive) gemPool.releaseAt(i);
+    for (let i = pts.length - 1; i >= 0; i--) if (pts[i].life <= 0) particlePool.releaseAt(i);
+    for (let i = fts.length - 1; i >= 0; i--) if (fts[i].life <= 0) floatTextPool.releaseAt(i);
+    for (let i = teles.length - 1; i >= 0; i--) if (teles[i].life <= 0) telegraphPool.releaseAt(i);
 
-    // Select active live boss AFTER combat (fixes dead-boss HUD glitch)
+    // Live boss HUD after combat
     let activeBoss = null;
     for (let i = 0; i < enemies.length; i++) {
-      if (enemies[i].isBoss && enemies[i].alive) {
-        activeBoss = enemies[i];
-        break;
-      }
+      if (enemies[i].isBoss && enemies[i].alive) { activeBoss = enemies[i]; break; }
     }
 
-    // Update Gameplay HUD
+    const t = T();
     elXpFill.style.width = Math.min(100, (player.xp / player.xpToNext) * 100) + '%';
     elHpFill.style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
     elHpText.textContent = `${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp}`;
-    elLvlText.textContent = `LVL ${player.level}`;
-    elKillsText.textContent = `KILLS ${kills}`;
-    elSoulsRunText.textContent = `SOULS ${soulsEarned}`;
+    elLvlText.textContent = `${t.lvl} ${player.level}`;
+    elKillsText.textContent = `${t.kills} ${kills}`;
+    elSoulsRunText.textContent = `${t.souls} ${soulsEarned}`;
     elTimer.textContent = formatTime(elapsed);
-    const circ = CIRCLES[currentCircleIdx];
-    elCircle.textContent = `${circ.roman} · ${circ.name}`;
+    const ct = t.circles[currentCircleIdx];
+    elCircle.textContent = `${ct.roman} · ${ct.name}`;
 
     if (activeBoss) {
       elBossWrap.style.display = 'block';
-      elBossName.textContent = activeBoss.bossName;
+      elBossName.textContent = t.bosses[activeBoss.type].name;
       elBossFill.style.width = Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100) + '%';
     } else {
       elBossWrap.style.display = 'none';
@@ -2067,14 +2477,14 @@
     renderMetaUI();
 
     document.getElementById('go-time').textContent = formatTime(elapsed);
-    document.getElementById('go-circle').textContent = CIRCLES[currentCircleIdx].name;
+    document.getElementById('go-circle').textContent = T().circles[currentCircleIdx].name;
     document.getElementById('go-kills').textContent = String(kills);
     document.getElementById('go-souls').textContent = '+' + totalSouls;
     elGameOver.style.display = 'flex';
   }
 
   // =========================================================================
-  // 13. RENDERING (OFFSCREEN SPRITE CACHE + PATTERN FLOOR vs NAIVE)
+  // 13. RENDERING (SHADED 2-FRAME CACHED SPRITES + GROUND SHADOWS)
   // =========================================================================
   function render() {
     const circ = CIRCLES[currentCircleIdx] || CIRCLES[0];
@@ -2173,21 +2583,38 @@
       ctx.fillRect(sx - 1, sy - 1, 2, 2);
     }
 
-    // Enemies (Offscreen Sprite Cache drawImage vs Naive per-pixel fillRect)
+    // Ground shadows (batched single fillStyle)
     const enemies = enemyPool.active;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      const sx = (e.x - camX) | 0;
+      const sy = (e.y - camY) | 0;
+      if (sx < -72 || sx > W + 72 || sy < -72 || sy > H + 72) continue;
+      const cached = SPRITE_CACHE[e.sprite];
+      ctx.fillRect(sx - (e.r | 0), sy + cached.hh - 4, (e.r * 2) | 0, 6);
+    }
+
+    // Enemies (2-frame animated + facing flip)
+    const animClock = elapsed * 5.2;
     if (useOptimized) {
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         const sx = (e.x - camX) | 0;
         const sy = (e.y - camY) | 0;
-        if (sx < -64 || sx > W + 64 || sy < -64 || sy > H + 64) continue;
+        if (sx < -72 || sx > W + 72 || sy < -72 || sy > H + 72) continue;
         const cached = SPRITE_CACHE[e.sprite];
-        ctx.drawImage(e.hitFlash > 0 ? cached.flash : cached.normal, sx - cached.hw, sy - cached.hh);
+        const fIdx = ((animClock + e.animSeed) | 0) & 1;
+        const fObj = cached.frames[fIdx];
+        const img = e.hitFlash > 0
+          ? (e.facingLeft ? fObj.lFlash : fObj.rFlash)
+          : (e.facingLeft ? fObj.lNorm : fObj.rNorm);
+        ctx.drawImage(img, sx - cached.hw, sy - cached.hh);
         if (e.isBoss) {
-          ctx.strokeStyle = 'rgba(217, 167, 74, 0.6)';
+          ctx.strokeStyle = 'rgba(217, 167, 74, 0.65)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(sx, sy, e.r + 8, 0, Math.PI * 2);
+          ctx.arc(sx, sy, e.r + 10, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -2197,23 +2624,31 @@
         const sx = e.x - camX;
         const sy = e.y - camY;
         if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
-        drawSpriteNaive(SPRITES[e.sprite], sx, sy, e.px, e.hitFlash > 0);
+        const fIdx = ((animClock + e.animSeed) | 0) & 1;
+        drawSpriteNaive(SPRITES[e.sprite], fIdx, sx, sy, e.px, e.hitFlash > 0, e.facingLeft);
         if (e.isBoss) {
           ctx.strokeStyle = 'rgba(217, 167, 74, 0.55)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(sx, sy, e.r + 8, 0, Math.PI * 2);
+          ctx.arc(sx, sy, e.r + 10, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
     }
 
-    // Player
+    // Player (shadow + 2-frame animated sprite + facing flip)
     const px = (player.x - camX) | 0;
     const py = (player.y - camY) | 0;
-    const blink = player.invuln > 0 && ((player.invuln * 20) | 0) % 2 === 0;
     const pCache = SPRITE_CACHE.player;
-    ctx.drawImage(blink ? pCache.flash : pCache.normal, px - pCache.hw, py - pCache.hh);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.fillRect(px - 14, py + pCache.hh - 4, 28, 7);
+    const pFrame = ((elapsed * 6.5) | 0) & 1;
+    const pObj = pCache.frames[pFrame];
+    const blink = player.invuln > 0 && ((player.invuln * 20) | 0) % 2 === 0;
+    const pImg = blink
+      ? (player.facingLeft ? pObj.lFlash : pObj.rFlash)
+      : (player.facingLeft ? pObj.lNorm : pObj.rNorm);
+    ctx.drawImage(pImg, px - pCache.hw, py - pCache.hh);
 
     // Sacred Halo orbs
     if (player.haloLevel > 0) {
@@ -2230,7 +2665,7 @@
       }
     }
 
-    // Player Projectiles
+    // Player Projectiles (Holy Spears)
     const projs = projPool.active;
     for (let i = 0; i < projs.length; i++) {
       const p = projs[i];
@@ -2240,10 +2675,12 @@
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(p.angle);
+      ctx.fillStyle = '#d9a74a';
+      ctx.fillRect(-12, -2, 16, 4);
       ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-10, -2, 18, 4);
+      ctx.fillRect(-6, -2, 14, 4);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(4, -3, 6, 6);
+      ctx.fillRect(4, -3, 7, 6);
       ctx.restore();
     }
 
@@ -2340,6 +2777,8 @@
       stressTestSpawn100();
     } else if (e.code === 'KeyO') {
       toggleEngineMode();
+    } else if (e.code === 'KeyL') {
+      toggleLanguage();
     } else if (e.code === 'KeyM') {
       AudioEngine.toggleMute();
     } else if (state === 'LEVELUP') {
@@ -2360,8 +2799,7 @@
     renderMetaUI();
   });
 
-  updateModeHUD();
-  renderMetaUI();
+  applyLanguage();
   requestAnimationFrame(loop);
 })();
 </script>
