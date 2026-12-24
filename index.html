@@ -15,7 +15,6 @@
     --crimson-bright: #ef4444;
     --ivory: #ece3d2;
     --muted: #9a8d80;
-    --xp: #74b9ff;
   }
   * { box-sizing: border-box; user-select: none; }
   html, body {
@@ -41,31 +40,34 @@
     top: 14px;
     right: 14px;
     z-index: 30;
-    background: rgba(10, 8, 12, 0.86);
+    background: rgba(10, 8, 12, 0.88);
     border: 1px solid #4a3a28;
-    padding: 8px 12px;
+    padding: 9px 13px;
     font-family: "Courier New", monospace;
     font-size: 12px;
     line-height: 1.5;
-    min-width: 195px;
+    min-width: 245px;
     box-shadow: 0 4px 18px rgba(0,0,0,0.65);
     pointer-events: none;
   }
-  #perf-hud .row { display: flex; justify-content: space-between; gap: 12px; }
+  #perf-hud .row { display: flex; justify-content: space-between; gap: 14px; }
   #perf-hud .label { color: #a79a8c; }
   #perf-hud .val { font-weight: bold; color: var(--ivory); }
   #perf-hud .fps-good { color: #4ade80; }
   #perf-hud .fps-mid { color: #facc15; }
   #perf-hud .fps-bad { color: #f87171; }
   #perf-hud .mode-tag {
-    margin-top: 4px;
-    padding-top: 4px;
+    margin-top: 5px;
+    padding-top: 5px;
     border-top: 1px solid #2f251b;
     font-size: 11px;
-    color: #f59e0b;
     display: flex;
     justify-content: space-between;
+    gap: 12px;
+    white-space: nowrap;
   }
+  #perf-hud .mode-opt { color: #4ade80; font-weight: bold; }
+  #perf-hud .mode-naive { color: #f59e0b; font-weight: bold; }
 
   /* Gameplay HUD */
   #game-hud {
@@ -115,10 +117,10 @@
     position: fixed;
     top: 16px;
     left: 16px;
-    background: rgba(12, 9, 14, 0.8);
+    background: rgba(12, 9, 14, 0.84);
     border: 1px solid #4a3a28;
     padding: 8px 12px;
-    min-width: 210px;
+    min-width: 215px;
   }
   #hp-label {
     display: flex;
@@ -154,7 +156,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    max-width: 65vw;
+    max-width: 58vw;
   }
   .badge {
     background: rgba(14, 11, 17, 0.88);
@@ -171,9 +173,9 @@
     font-family: "Courier New", monospace;
     font-size: 11px;
     color: #9f9080;
-    background: rgba(10, 8, 12, 0.78);
+    background: rgba(10, 8, 12, 0.82);
     border: 1px solid #35291e;
-    padding: 5px 9px;
+    padding: 5px 10px;
   }
 
   /* Boss Bar */
@@ -206,7 +208,7 @@
     background: linear-gradient(90deg, #991b1b, #ef4444, #f59e0b);
   }
 
-  /* Banner (Circle / Boss Announcement) */
+  /* Dramatic Banner */
   #banner {
     position: fixed;
     top: 30%;
@@ -356,7 +358,12 @@
     font-family: "Courier New", monospace;
     font-size: 12px;
     color: #a89988;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
   }
+  .controls-bar span { white-space: nowrap; }
 
   /* Level-Up Cards */
   #levelup-overlay { display: none; }
@@ -442,9 +449,10 @@
   <div class="row"><span class="label">ENEMIES:</span><span id="hud-enemies" class="val">0</span></div>
   <div class="row"><span class="label">PROJECTILES:</span><span id="hud-projectiles" class="val">0</span></div>
   <div class="row"><span class="label">FRAME TIME:</span><span id="hud-ms" class="val">0.0 ms</span></div>
+  <div class="row"><span class="label">PAIR CHECKS:</span><span id="hud-checks" class="val">0</span></div>
   <div class="mode-tag">
-    <span>ENGINE: NAIVE v1</span>
-    <span>[F/+] +100</span>
+    <span id="hud-mode" class="mode-opt">ENGINE: OPTIMIZED v2</span>
+    <span style="color:#a79a8c;">[O] Mode · [F/+] +100</span>
   </div>
 </div>
 
@@ -469,7 +477,7 @@
     <div id="boss-hp-bg"><div id="boss-hp-fill"></div></div>
   </div>
   <div id="build-badges"></div>
-  <div id="controls-hint">WASD/Arrows: Move · F / +: +100 Enemies · M: Mute</div>
+  <div id="controls-hint">WASD/Arrows: Move · F/+: +100 Enemies · O: Toggle Engine · M: Mute</div>
 </div>
 
 <!-- Dramatic Banner -->
@@ -497,7 +505,13 @@
     </div>
 
     <button class="btn-primary" id="btn-start">Descend Into Limbo</button>
-    <div class="controls-bar">WASD / Arrow Keys: Move &nbsp;|&nbsp; Auto-Aim Holy Spears &nbsp;|&nbsp; F or +: Stress-Test (+100 Enemies) &nbsp;|&nbsp; M: Audio</div>
+    <div class="controls-bar">
+      <span>WASD / Arrows: Move</span>
+      <span>Auto-Aim Holy Spears</span>
+      <span>F or +: Stress-Test (+100)</span>
+      <span>O: Optimized / Naive</span>
+      <span>M: Audio</span>
+    </div>
   </div>
 </div>
 
@@ -533,10 +547,16 @@
   'use strict';
 
   // =========================================================================
-  // 1. CANVAS & INPUT SETUP
+  // 1. ENGINE MODE (LIVE TOGGLE [O]: OPTIMIZED v2 vs NAIVE v1)
+  // =========================================================================
+  let useOptimized = true;
+  let pairChecksThisFrame = 0;
+
+  // =========================================================================
+  // 2. CANVAS & INPUT SETUP
   // =========================================================================
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   let W = window.innerWidth;
   let H = window.innerHeight;
 
@@ -551,9 +571,12 @@
   resize();
 
   const keys = Object.create(null);
+  window.addEventListener('blur', () => {
+    for (const k in keys) keys[k] = false;
+  });
 
   // =========================================================================
-  // 2. PROCEDURAL WEB AUDIO (ZERO EXTERNAL FILES)
+  // 3. PROCEDURAL WEB AUDIO (ZERO EXTERNAL FILES)
   // =========================================================================
   const AudioEngine = (() => {
     let ac = null;
@@ -585,46 +608,46 @@
     return {
       isMuted: () => muted,
       toggleMute() { muted = !muted; },
-      shoot() { tone(520, 0.06, 'triangle', 0.045, 220); },
-      crit() { tone(980, 0.11, 'sine', 0.075, 1420); },
-      hit() { tone(160, 0.05, 'square', 0.025, 90); },
-      xp() { tone(740, 0.055, 'sine', 0.03, 1020); },
-      hurt() { tone(110, 0.16, 'sawtooth', 0.09, 55); },
+      shoot() { tone(520, 0.055, 'triangle', 0.04, 220); },
+      crit() { tone(980, 0.1, 'sine', 0.065, 1420); },
+      hit() { tone(160, 0.045, 'square', 0.02, 90); },
+      xp() { tone(740, 0.05, 'sine', 0.025, 1020); },
+      hurt() { tone(110, 0.15, 'sawtooth', 0.085, 55); },
       levelUp() {
-        tone(330, 0.35, 'triangle', 0.09, 330);
-        setTimeout(() => tone(440, 0.4, 'triangle', 0.08, 440), 70);
-        setTimeout(() => tone(660, 0.55, 'sine', 0.08, 660), 150);
+        tone(330, 0.35, 'triangle', 0.085, 330);
+        setTimeout(() => tone(440, 0.4, 'triangle', 0.075, 440), 70);
+        setTimeout(() => tone(660, 0.55, 'sine', 0.075, 660), 150);
       },
       bossSpawn() {
-        tone(82, 0.9, 'sawtooth', 0.11, 65);
-        setTimeout(() => tone(123, 0.8, 'triangle', 0.09, 98), 180);
+        tone(82, 0.9, 'sawtooth', 0.1, 65);
+        setTimeout(() => tone(123, 0.8, 'triangle', 0.085, 98), 180);
       },
       bossKill() {
-        tone(220, 0.4, 'triangle', 0.1, 440);
-        setTimeout(() => tone(554, 0.5, 'sine', 0.09, 659), 120);
+        tone(220, 0.4, 'triangle', 0.095, 440);
+        setTimeout(() => tone(554, 0.5, 'sine', 0.085, 659), 120);
       }
     };
   })();
 
   // =========================================================================
-  // 3. PIXEL ART MATRICES (NAIVE v1 DRAWS PIXEL-BY-PIXEL EACH FRAME)
+  // 4. PIXEL ART MATRICES & OFFSCREEN SPRITE CACHE
   // =========================================================================
   const PALETTE = {
     '.': null,
-    'k': '#141118', // dark iron / outline
-    'd': '#2a2230', // charcoal robe
-    's': '#4b3f56', // slate highlight
-    'r': '#9e1c22', // crimson cloak
-    'R': '#ef4444', // bright blood / eyes
-    'g': '#d9a74a', // antique gold
-    'G': '#ffe599', // bright halo gold
-    'w': '#efe6d5', // ivory / bone
-    'm': '#9c8f82', // weathered marble
-    'p': '#5b4b6e', // limbo shade purple
-    'P': '#8a76a3', // limbo highlight
-    'b': '#6e2c23', // rust robe
-    'f': '#f97316', // ember orange
-    'c': '#38bdf8'  // styx spectral cyan
+    'k': '#141118',
+    'd': '#2a2230',
+    's': '#4b3f56',
+    'r': '#9e1c22',
+    'R': '#ef4444',
+    'g': '#d9a74a',
+    'G': '#ffe599',
+    'w': '#efe6d5',
+    'm': '#9c8f82',
+    'p': '#5b4b6e',
+    'P': '#8a76a3',
+    'b': '#6e2c23',
+    'f': '#f97316',
+    'c': '#38bdf8'
   };
 
   const SPRITES = {
@@ -747,7 +770,46 @@
     ]
   };
 
-  // Naive pixel renderer: iterates every cell and calls fillRect every frame
+  // Pre-bake integer-sized Offscreen Sprite Cache (Normal + White Flash)
+  const SPRITE_SIZES = {
+    player: 3, wretch: 3, husk: 3, brute: 3, seraph: 3, charon: 4, minos: 4, cerberus: 4
+  };
+  const SPRITE_CACHE = Object.create(null);
+
+  function bakeSprite(key, pxSize, flashWhite) {
+    const mat = SPRITES[key];
+    const rows = mat.length;
+    const cols = mat[0].length;
+    const off = document.createElement('canvas');
+    off.width = cols * pxSize;
+    off.height = rows * pxSize;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    for (let r = 0; r < rows; r++) {
+      const row = mat[r];
+      for (let c = 0; c < cols; c++) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        octx.fillStyle = flashWhite ? '#ffffff' : PALETTE[ch];
+        octx.fillRect(c * pxSize, r * pxSize, pxSize, pxSize);
+      }
+    }
+    return off;
+  }
+
+  for (const key in SPRITE_SIZES) {
+    const sz = SPRITE_SIZES[key];
+    const normal = bakeSprite(key, sz, false);
+    const flash = bakeSprite(key, sz, true);
+    SPRITE_CACHE[key] = {
+      normal,
+      flash,
+      hw: Math.floor(normal.width / 2),
+      hh: Math.floor(normal.height / 2)
+    };
+  }
+
+  // Naive pixel renderer (used only when toggled to NAIVE v1 mode)
   function drawSpriteNaive(sprite, cx, cy, pixelSize, flashWhite) {
     const rows = sprite.length;
     const cols = sprite[0].length;
@@ -765,7 +827,7 @@
   }
 
   // =========================================================================
-  // 4. DANTE CIRCLES, ENEMY TYPES, BOSSES, PERKS & META RELIQUARY
+  // 5. DANTE CIRCLES (+ CACHED FLOOR PATTERNS), ENEMIES, BOSSES, PERKS
   // =========================================================================
   const CIRCLES = [
     { time: 0,   roman: 'CIRCLE I',  name: 'LIMBO',  bg: '#0c0a10', tile: '#15121d', line: '#221c2d', accent: '#8a76a3' },
@@ -773,52 +835,53 @@
     { time: 90,  roman: 'CIRCLE VI', name: 'HERESY', bg: '#140c08', tile: '#22140d', line: '#3d2214', accent: '#f59e0b' }
   ];
 
+  // Pre-bake 256x256 seamless gothic cathedral floor pattern per Circle
+  const FLOOR_PATTERNS = CIRCLES.map(c => {
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = 256;
+    pCanvas.height = 256;
+    const pctx = pCanvas.getContext('2d');
+    pctx.fillStyle = c.bg;
+    pctx.fillRect(0, 0, 256, 256);
+    pctx.strokeStyle = c.line;
+    pctx.lineWidth = 1;
+    const tile = 64;
+    for (let tx = 0; tx < 4; tx++) {
+      for (let ty = 0; ty < 4; ty++) {
+        const x = tx * tile;
+        const y = ty * tile;
+        if (((tx + ty) & 1) === 0) {
+          pctx.fillStyle = c.tile;
+          pctx.fillRect(x, y, tile, tile);
+        }
+        pctx.strokeRect(x + 0.5, y + 0.5, tile, tile);
+      }
+    }
+    pctx.fillStyle = c.line;
+    pctx.fillRect(30, 18, 4, 28);
+    pctx.fillRect(20, 26, 24, 4);
+    return ctx.createPattern(pCanvas, 'repeat');
+  });
+
   const ENEMY_TYPES = {
-    wretch: { sprite: 'wretch', px: 2.5, r: 10, hp: 18,  speed: 122, dmg: 8,  xp: 2,  souls: 1 },
-    husk:   { sprite: 'husk',   px: 2.6, r: 13, hp: 38,  speed: 78,  dmg: 12, xp: 4,  souls: 2 },
-    brute:  { sprite: 'brute',  px: 2.7, r: 20, hp: 115, speed: 48,  dmg: 22, xp: 10, souls: 5 },
-    seraph: { sprite: 'seraph', px: 2.6, r: 15, hp: 62,  speed: 138, dmg: 16, xp: 7,  souls: 4 }
+    wretch: { sprite: 'wretch', px: 3, r: 10, hp: 18,  speed: 122, dmg: 8,  xp: 2,  souls: 1 },
+    husk:   { sprite: 'husk',   px: 3, r: 13, hp: 38,  speed: 78,  dmg: 12, xp: 4,  souls: 2 },
+    brute:  { sprite: 'brute',  px: 3, r: 20, hp: 115, speed: 48,  dmg: 22, xp: 10, souls: 5 },
+    seraph: { sprite: 'seraph', px: 3, r: 15, hp: 62,  speed: 138, dmg: 16, xp: 7,  souls: 4 }
   };
 
   const BOSS_SCHEDULE = [
     {
-      time: 45,
-      id: 'charon',
-      name: 'CHARON — FERRYMAN OF STYX',
-      sub: 'GUARDIAN OF THE RIVER',
-      sprite: 'charon',
-      px: 3.4,
-      r: 32,
-      hp: 850,
-      speed: 62,
-      dmg: 24,
-      souls: 45
+      time: 45, id: 'charon', name: 'CHARON — FERRYMAN OF STYX', sub: 'GUARDIAN OF THE RIVER',
+      sprite: 'charon', px: 4, r: 32, hp: 850, speed: 62, dmg: 24, souls: 45
     },
     {
-      time: 90,
-      id: 'minos',
-      name: 'MINOS — JUDGE OF THE DAMNED',
-      sub: 'SOVEREIGN OF THE SECOND CIRCLE',
-      sprite: 'minos',
-      px: 3.6,
-      r: 34,
-      hp: 1500,
-      speed: 76,
-      dmg: 28,
-      souls: 75
+      time: 90, id: 'minos', name: 'MINOS — JUDGE OF THE DAMNED', sub: 'SOVEREIGN OF THE SECOND CIRCLE',
+      sprite: 'minos', px: 4, r: 34, hp: 1500, speed: 76, dmg: 28, souls: 75
     },
     {
-      time: 135,
-      id: 'cerberus',
-      name: 'CERBERUS — THREE-HEADED HOUND',
-      sub: 'WARDEN OF GLUTTONY',
-      sprite: 'cerberus',
-      px: 3.8,
-      r: 38,
-      hp: 2400,
-      speed: 68,
-      dmg: 32,
-      souls: 120
+      time: 135, id: 'cerberus', name: 'CERBERUS — THREE-HEADED HOUND', sub: 'WARDEN OF GLUTTONY',
+      sprite: 'cerberus', px: 4, r: 38, hp: 2400, speed: 68, dmg: 32, souls: 120
     }
   ];
 
@@ -830,19 +893,15 @@
   };
 
   const PERKS = [
-    // Judgement (Crit)
     { id: 'fated_strike',   branch: 'JUDGEMENT', name: 'Fated Strike',    max: 5, desc: '+12% Critical Hit Chance.', apply: p => { p.critChance += 0.12; } },
     { id: 'divine_verdict', branch: 'JUDGEMENT', name: 'Divine Verdict',  max: 5, desc: '+0.5x Critical Damage Multiplier.', apply: p => { p.critMult += 0.5; } },
     { id: 'smite',          branch: 'JUDGEMENT', name: 'Smite of Heaven', max: 4, desc: 'Critical hits erupt in a golden blast (AoE damage).', apply: p => { p.smiteLevel += 1; } },
-    // Penance (Projectile Storm)
     { id: 'litany_nails',   branch: 'PENANCE',   name: 'Litany of Nails', max: 5, desc: '+20% Fire Rate.', apply: p => { p.fireRate *= 1.20; } },
     { id: 'split_spear',    branch: 'PENANCE',   name: 'Split Spear',     max: 4, desc: '+1 Extra Holy Spear per volley.', apply: p => { p.projectiles += 1; } },
     { id: 'piercing_faith', branch: 'PENANCE',   name: 'Piercing Faith',  max: 4, desc: 'Spears pierce +1 additional sinner.', apply: p => { p.pierce += 1; } },
-    // Blood / Wrath (ULTRAKILL-inspired)
     { id: 'blood_fuel',     branch: 'WRATH',     name: 'Blood is Fuel',   max: 4, desc: 'Restore vitality every few kills (faster each rank).', apply: p => { p.bloodFuelLevel += 1; } },
     { id: 'sacred_halo',    branch: 'WRATH',     name: 'Sacred Halo',     max: 4, desc: 'Summons orbiting holy blades that sear nearby foes.', apply: p => { p.haloLevel += 1; } },
     { id: 'searing_bolt',   branch: 'WRATH',     name: 'Searing Bolt',    max: 5, desc: '+25% Base Spear Damage.', apply: p => { p.damage = Math.round(p.damage * 1.25); } },
-    // Pilgrim / Grace (Mobility & Survival)
     { id: 'swift_steps',    branch: 'GRACE',     name: 'Swift Steps',     max: 5, desc: '+15% Movement Speed.', apply: p => { p.speed *= 1.15; } },
     { id: 'relic_magnet',   branch: 'GRACE',     name: 'Relic Magnet',    max: 4, desc: '+45% XP Gem Pickup Radius.', apply: p => { p.pickupRadius *= 1.45; } },
     { id: 'vessel_light',   branch: 'GRACE',     name: 'Vessel of Light', max: 5, desc: '+25 Max Vitality and heal 25 immediately.', apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 25); } }
@@ -876,17 +935,143 @@
   let meta = loadMeta();
 
   // =========================================================================
-  // 5. GAME STATE (NAIVE ARRAYS & OBJECT ALLOCATION)
+  // 6. OBJECT POOLS (ZERO PER-FRAME ALLOCATION & O(1) SWAP-REMOVE)
   // =========================================================================
-  let state = 'MENU'; // MENU, PLAYING, LEVELUP, GAMEOVER
+  class ObjectPool {
+    constructor(factory, initialCap) {
+      this.factory = factory;
+      this.free = [];
+      this.active = [];
+      for (let i = 0; i < initialCap; i++) this.free.push(factory());
+    }
+    acquire() {
+      const obj = this.free.length > 0 ? this.free.pop() : this.factory();
+      this.active.push(obj);
+      return obj;
+    }
+    releaseAt(index) {
+      const last = this.active.length - 1;
+      const obj = this.active[index];
+      if (index !== last) this.active[index] = this.active[last];
+      this.active.pop();
+      this.free.push(obj);
+    }
+    clear() {
+      while (this.active.length > 0) this.free.push(this.active.pop());
+    }
+  }
+
+  let nextEnemyUid = 1;
+
+  const enemyPool = new ObjectPool(() => ({
+    uid: 0, type: 'wretch', isBoss: false, bossName: '', sprite: 'wretch', px: 3,
+    x: 0, y: 0, r: 10, hp: 10, maxHp: 10, speed: 80, dmg: 10, xp: 2, souls: 1,
+    hitFlash: 0, haloCd: 0, alive: false, queryStamp: 0,
+    abilityTimer: 0, dashVx: 0, dashVy: 0, dashTime: 0, chargeTime: 0, chargeAngle: 0
+  }), 2500);
+
+  const projPool = new ObjectPool(() => ({
+    x: 0, y: 0, vx: 0, vy: 0, angle: 0, r: 6, life: 0, pierceLeft: 0, alive: false,
+    hitIds: new Int32Array(8), hitCount: 0
+  }), 800);
+
+  const enemyProjPool = new ObjectPool(() => ({
+    x: 0, y: 0, vx: 0, vy: 0, r: 8, dmg: 18, life: 0, alive: false
+  }), 120);
+
+  const gemPool = new ObjectPool(() => ({
+    x: 0, y: 0, val: 2, big: false, alive: false
+  }), 1500);
+
+  const particlePool = new ObjectPool(() => ({
+    x: 0, y: 0, vx: 0, vy: 0, life: 0, size: 3, color: '#dc2626'
+  }), 400);
+
+  const floatTextPool = new ObjectPool(() => ({
+    x: 0, y: 0, vy: -38, text: '', color: '#fff', big: false, life: 0
+  }), 120);
+
+  const telegraphPool = new ObjectPool(() => ({
+    kind: 'smite', x: 0, y: 0, r: 50, angle: 0, len: 0, life: 0, maxLife: 0.2, dmg: 0
+  }), 40);
+
+  // =========================================================================
+  // 7. SPATIAL HASH GRID (UNIFORM GRID WITH MULTI-CELL BOSS SUPPORT)
+  // =========================================================================
+  const CELL_SIZE = 64;
+  const INV_CELL = 1 / CELL_SIZE;
+
+  class SpatialHashGrid {
+    constructor() {
+      this.cells = new Map();
+      this.bucketPool = [];
+      this.usedKeys = [];
+      this.stamp = 0;
+    }
+    _key(cx, cy) {
+      // Integer bit-packed hash key (no string allocation)
+      return ((cx & 0xffff) << 16) | (cy & 0xffff);
+    }
+    clear() {
+      for (let i = 0; i < this.usedKeys.length; i++) {
+        const b = this.cells.get(this.usedKeys[i]);
+        b.length = 0;
+        this.bucketPool.push(b);
+        this.cells.delete(this.usedKeys[i]);
+      }
+      this.usedKeys.length = 0;
+    }
+    insert(entity) {
+      const r = entity.r;
+      const minCx = Math.floor((entity.x - r) * INV_CELL);
+      const maxCx = Math.floor((entity.x + r) * INV_CELL);
+      const minCy = Math.floor((entity.y - r) * INV_CELL);
+      const maxCy = Math.floor((entity.y + r) * INV_CELL);
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        for (let cy = minCy; cy <= maxCy; cy++) {
+          const k = this._key(cx, cy);
+          let bucket = this.cells.get(k);
+          if (!bucket) {
+            bucket = this.bucketPool.length > 0 ? this.bucketPool.pop() : [];
+            this.cells.set(k, bucket);
+            this.usedKeys.push(k);
+          }
+          bucket.push(entity);
+        }
+      }
+    }
+    queryRadius(x, y, r, outList) {
+      outList.length = 0;
+      const stamp = ++this.stamp;
+      const minCx = Math.floor((x - r) * INV_CELL);
+      const maxCx = Math.floor((x + r) * INV_CELL);
+      const minCy = Math.floor((y - r) * INV_CELL);
+      const maxCy = Math.floor((y + r) * INV_CELL);
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        for (let cy = minCy; cy <= maxCy; cy++) {
+          const bucket = this.cells.get(this._key(cx, cy));
+          if (!bucket) continue;
+          for (let i = 0; i < bucket.length; i++) {
+            const e = bucket[i];
+            if (e.queryStamp !== stamp) {
+              e.queryStamp = stamp;
+              outList.push(e);
+            }
+          }
+        }
+      }
+      return outList;
+    }
+  }
+
+  const spatialGrid = new SpatialHashGrid();
+  const queryBuffer = []; // Reused scratch array for spatial queries (zero alloc)
+
+  // =========================================================================
+  // 8. GAME STATE & HUD REFERENCES
+  // =========================================================================
+  let state = 'MENU';
   let player = null;
-  let enemies = [];
-  let projectiles = [];
-  let enemyProjectiles = [];
-  let gems = [];
-  let particles = [];
-  let floatTexts = [];
-  let telegraphs = [];
 
   let elapsed = 0;
   let spawnTimer = 0;
@@ -899,16 +1084,16 @@
   let pendingLevelUps = 0;
   let bannerTimer = 0;
 
-  // Performance HUD tracking (rolling 0.5s window)
   const frameSamples = [];
   let lastFrameNow = performance.now();
   let hudUpdateAccum = 0;
 
-  // DOM refs
   const elFps = document.getElementById('hud-fps');
   const elEnemies = document.getElementById('hud-enemies');
   const elProjectiles = document.getElementById('hud-projectiles');
   const elMs = document.getElementById('hud-ms');
+  const elChecks = document.getElementById('hud-checks');
+  const elMode = document.getElementById('hud-mode');
   const elGameHud = document.getElementById('game-hud');
   const elStart = document.getElementById('start-overlay');
   const elLevelUp = document.getElementById('levelup-overlay');
@@ -941,6 +1126,23 @@
     elBannerMain.textContent = main;
     elBanner.classList.add('show');
     bannerTimer = 2.6;
+  }
+
+  function updateModeHUD() {
+    if (useOptimized) {
+      elMode.textContent = 'ENGINE: OPTIMIZED v2';
+      elMode.className = 'mode-opt';
+    } else {
+      elMode.textContent = 'ENGINE: NAIVE v1';
+      elMode.className = 'mode-naive';
+    }
+  }
+
+  function toggleEngineMode() {
+    useOptimized = !useOptimized;
+    frameSamples.length = 0; // Reset FPS window for clean comparison
+    updateModeHUD();
+    showBanner('ENGINE MODE SWITCHED', useOptimized ? 'OPTIMIZED (POOL + GRID)' : 'NAIVE (O(N²) + FILLRECT)');
   }
 
   function renderMetaUI() {
@@ -987,39 +1189,28 @@
     const baseSpeed = 205 * (1 + (meta.ranks.stride || 0) * 0.06);
 
     player = {
-      x: 0,
-      y: 0,
-      r: 14,
-      hp: baseHp,
-      maxHp: baseHp,
-      speed: baseSpeed,
-      damage: baseDmg,
-      fireRate: 2.3, // shots/sec
-      fireCooldown: 0,
-      projectiles: 1,
-      pierce: 0,
-      critChance: baseCrit,
-      critMult: 2.0,
-      smiteLevel: 0,
-      bloodFuelLevel: 0,
-      bloodKillCounter: 0,
-      haloLevel: 0,
-      haloAngle: 0,
+      x: 0, y: 0, r: 14,
+      hp: baseHp, maxHp: baseHp,
+      speed: baseSpeed, damage: baseDmg,
+      fireRate: 2.3, fireCooldown: 0,
+      projectiles: 1, pierce: 0,
+      critChance: baseCrit, critMult: 2.0,
+      smiteLevel: 0, bloodFuelLevel: 0, bloodKillCounter: 0,
+      haloLevel: 0, haloAngle: 0,
       pickupRadius: 86,
-      level: 1,
-      xp: 0,
-      xpToNext: 18,
+      level: 1, xp: 0, xpToNext: 18,
       invuln: 0,
       perks: Object.create(null)
     };
 
-    enemies = [];
-    projectiles = [];
-    enemyProjectiles = [];
-    gems = [];
-    particles = [];
-    floatTexts = [];
-    telegraphs = [];
+    enemyPool.clear();
+    projPool.clear();
+    enemyProjPool.clear();
+    gemPool.clear();
+    particlePool.clear();
+    floatTextPool.clear();
+    telegraphPool.clear();
+    spatialGrid.clear();
 
     elapsed = 0;
     spawnTimer = 0;
@@ -1039,6 +1230,7 @@
     updateBadgesUI();
     showBanner('CIRCLE I', 'LIMBO');
     state = 'PLAYING';
+    lastFrameNow = performance.now();
   }
 
   function updateBadgesUI() {
@@ -1056,7 +1248,7 @@
   }
 
   // =========================================================================
-  // 6. SPAWNING & STRESS TEST (+100 ENEMIES)
+  // 9. POOLED SPAWNING & STRESS-TEST (+100 ENEMIES)
   // =========================================================================
   function pickEnemyType() {
     const r = Math.random();
@@ -1077,60 +1269,66 @@
     let x = customX, y = customY;
     if (x === undefined || y === undefined) {
       const angle = Math.random() * Math.PI * 2;
-      const dist = Math.hypot(W, H) * 0.55 + 40 + Math.random() * 110;
+      const dist = Math.hypot(W, H) * 0.52 + 30 + Math.random() * 90;
       x = player.x + Math.cos(angle) * dist;
       y = player.y + Math.sin(angle) * dist;
     }
     const scale = 1 + elapsed * 0.008;
-    // NAIVE: creates brand new object every spawn
-    enemies.push({
-      id: Math.random(),
-      type: typeKey,
-      isBoss: false,
-      sprite: def.sprite,
-      px: def.px,
-      x, y,
-      r: def.r,
-      hp: Math.round(def.hp * scale),
-      maxHp: Math.round(def.hp * scale),
-      speed: def.speed,
-      dmg: def.dmg,
-      xp: def.xp,
-      souls: def.souls,
-      hitFlash: 0,
-      alive: true
-    });
+    const e = enemyPool.acquire();
+    e.uid = nextEnemyUid++;
+    e.type = typeKey;
+    e.isBoss = false;
+    e.bossName = '';
+    e.sprite = def.sprite;
+    e.px = def.px;
+    e.x = x;
+    e.y = y;
+    e.r = def.r;
+    e.hp = Math.round(def.hp * scale);
+    e.maxHp = e.hp;
+    e.speed = def.speed;
+    e.dmg = def.dmg;
+    e.xp = def.xp;
+    e.souls = def.souls;
+    e.hitFlash = 0;
+    e.haloCd = 0;
+    e.alive = true;
+    e.queryStamp = 0;
+    e.abilityTimer = 0;
+    e.dashTime = 0;
+    e.chargeTime = 0;
   }
 
   function spawnBoss(template, cycleScale) {
     const angle = Math.random() * Math.PI * 2;
-    const dist = Math.min(W, H) * 0.55 + 90;
+    const dist = Math.min(W, H) * 0.52 + 80;
     const hp = Math.round(template.hp * cycleScale);
-    enemies.push({
-      id: Math.random(),
-      type: template.id,
-      isBoss: true,
-      bossName: template.name,
-      sprite: template.sprite,
-      px: template.px,
-      x: player.x + Math.cos(angle) * dist,
-      y: player.y + Math.sin(angle) * dist,
-      r: template.r,
-      hp,
-      maxHp: hp,
-      speed: template.speed,
-      dmg: template.dmg,
-      xp: 35,
-      souls: template.souls,
-      hitFlash: 0,
-      alive: true,
-      abilityTimer: 3.2,
-      dashVx: 0,
-      dashVy: 0,
-      dashTime: 0,
-      chargeTime: 0,
-      chargeAngle: 0
-    });
+    const b = enemyPool.acquire();
+    b.uid = nextEnemyUid++;
+    b.type = template.id;
+    b.isBoss = true;
+    b.bossName = template.name;
+    b.sprite = template.sprite;
+    b.px = template.px;
+    b.x = player.x + Math.cos(angle) * dist;
+    b.y = player.y + Math.sin(angle) * dist;
+    b.r = template.r;
+    b.hp = hp;
+    b.maxHp = hp;
+    b.speed = template.speed;
+    b.dmg = template.dmg;
+    b.xp = 35;
+    b.souls = template.souls;
+    b.hitFlash = 0;
+    b.haloCd = 0;
+    b.alive = true;
+    b.queryStamp = 0;
+    b.abilityTimer = 3.2;
+    b.dashVx = 0;
+    b.dashVy = 0;
+    b.dashTime = 0;
+    b.chargeTime = 0;
+    b.chargeAngle = 0;
     showBanner(template.sub, template.name);
     AudioEngine.bossSpawn();
     screenShake = 10;
@@ -1144,15 +1342,21 @@
   }
 
   // =========================================================================
-  // 7. LEVEL-UP SYSTEM
+  // 10. LEVEL-UP SYSTEM (SOFTLOCK-SAFE)
   // =========================================================================
   let currentChoices = [];
 
   function openLevelUp(titleSub) {
     const available = PERKS.filter(p => (player.perks[p.id] || 0) < p.max);
-    if (available.length === 0) return;
+    if (available.length === 0) {
+      // Fix: never softlock in LEVELUP when all perks are maxed
+      pendingLevelUps = 0;
+      elLevelUp.style.display = 'none';
+      state = 'PLAYING';
+      lastFrameNow = performance.now();
+      return;
+    }
 
-    // Shuffle and pick 3
     const pool = available.slice();
     currentChoices = [];
     for (let i = 0; i < 3 && pool.length > 0; i++) {
@@ -1201,61 +1405,85 @@
   }
 
   // =========================================================================
-  // 8. COMBAT & NAIVE UPDATE LOOP (O(N*M) + O(N^2) + ARRAY ALLOCATIONS)
+  // 11. COMBAT HELPERS (POOLED PARTICLES, TEXTS, GEMS, SMITE)
   // =========================================================================
   function spawnParticles(x, y, color, count) {
+    if (particlePool.active.length > 260) return;
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 40 + Math.random() * 140;
-      particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        life: 0.22 + Math.random() * 0.25,
-        maxLife: 0.45,
-        size: 2 + Math.floor(Math.random() * 3),
-        color
-      });
+      const pt = particlePool.acquire();
+      pt.x = x;
+      pt.y = y;
+      pt.vx = Math.cos(a) * sp;
+      pt.vy = Math.sin(a) * sp;
+      pt.life = 0.22 + Math.random() * 0.24;
+      pt.size = 2 + (Math.random() * 3 | 0);
+      pt.color = color;
     }
   }
 
   function spawnFloatText(x, y, text, color, big) {
-    floatTexts.push({
-      x, y,
-      vy: -38,
-      text,
-      color,
-      big: !!big,
-      life: 0.55
-    });
+    if (floatTextPool.active.length > 75) return;
+    const ft = floatTextPool.acquire();
+    ft.x = x;
+    ft.y = y;
+    ft.vy = -38;
+    ft.text = text;
+    ft.color = color;
+    ft.big = !!big;
+    ft.life = 0.55;
+  }
+
+  function spawnGem(x, y, val, big) {
+    const g = gemPool.acquire();
+    g.x = x;
+    g.y = y;
+    g.val = val;
+    g.big = big;
+    g.alive = true;
+  }
+
+  function spawnTelegraph(kind, x, y, r, angle, len, life, dmg) {
+    const t = telegraphPool.acquire();
+    t.kind = kind;
+    t.x = x;
+    t.y = y;
+    t.r = r;
+    t.angle = angle;
+    t.len = len;
+    t.life = life;
+    t.maxLife = life;
+    t.dmg = dmg;
   }
 
   function damageEnemy(enemy, rawDmg, isCrit) {
     if (!enemy.alive) return;
     enemy.hp -= rawDmg;
     enemy.hitFlash = 0.08;
-    if (floatTexts.length < 80) {
-      spawnFloatText(
-        enemy.x + (Math.random() - 0.5) * 14,
-        enemy.y - enemy.r,
-        isCrit ? rawDmg + '!' : String(rawDmg),
-        isCrit ? '#fde047' : '#f5efe6',
-        isCrit
-      );
-    }
+    spawnFloatText(
+      enemy.x + (Math.random() - 0.5) * 14,
+      enemy.y - enemy.r,
+      isCrit ? rawDmg + '!' : String(rawDmg),
+      isCrit ? '#fde047' : '#f5efe6',
+      isCrit
+    );
 
-    // Smite AoE on Crit
     if (isCrit && player.smiteLevel > 0) {
       const radius = 52 + player.smiteLevel * 18;
       const splash = Math.round(rawDmg * (0.35 + player.smiteLevel * 0.15));
-      telegraphs.push({ kind: 'smite', x: enemy.x, y: enemy.y, r: radius, life: 0.2, maxLife: 0.2 });
-      // Naive scan over all enemies
-      for (let k = 0; k < enemies.length; k++) {
-        const other = enemies[k];
+      spawnTelegraph('smite', enemy.x, enemy.y, radius, 0, 0, 0.2, 0);
+      const list = useOptimized
+        ? spatialGrid.queryRadius(enemy.x, enemy.y, radius, queryBuffer)
+        : enemyPool.active;
+      const r2 = radius * radius;
+      for (let k = 0; k < list.length; k++) {
+        const other = list[k];
         if (!other.alive || other === enemy) continue;
+        pairChecksThisFrame++;
         const dx = other.x - enemy.x;
         const dy = other.y - enemy.y;
-        if (dx * dx + dy * dy <= radius * radius) {
+        if (dx * dx + dy * dy <= r2) {
           other.hp -= splash;
           other.hitFlash = 0.06;
           if (other.hp <= 0) killEnemy(other);
@@ -1263,9 +1491,7 @@
       }
     }
 
-    if (enemy.hp <= 0) {
-      killEnemy(enemy);
-    }
+    if (enemy.hp <= 0) killEnemy(enemy);
   }
 
   function killEnemy(enemy) {
@@ -1274,7 +1500,6 @@
     kills++;
     soulsEarned += enemy.souls;
 
-    // Blood is Fuel
     if (player.bloodFuelLevel > 0) {
       player.bloodKillCounter++;
       const needed = Math.max(4, 14 - player.bloodFuelLevel * 2);
@@ -1284,22 +1509,14 @@
       }
     }
 
-    if (particles.length < 220) {
-      spawnParticles(enemy.x, enemy.y, enemy.isBoss ? '#facc15' : '#dc2626', enemy.isBoss ? 24 : 5);
-    }
+    spawnParticles(enemy.x, enemy.y, enemy.isBoss ? '#facc15' : '#dc2626', enemy.isBoss ? 22 : 4);
 
     if (enemy.isBoss) {
       AudioEngine.bossKill();
       screenShake = 14;
       for (let i = 0; i < 14; i++) {
         const a = (Math.PI * 2 * i) / 14;
-        gems.push({
-          x: enemy.x + Math.cos(a) * 28,
-          y: enemy.y + Math.sin(a) * 28,
-          val: 6,
-          big: true,
-          alive: true
-        });
+        spawnGem(enemy.x + Math.cos(a) * 28, enemy.y + Math.sin(a) * 28, 6, true);
       }
       pendingLevelUps++;
       if (state === 'PLAYING') {
@@ -1307,33 +1524,43 @@
         openLevelUp('BOSS VANQUISHED · RELIC BLESSING');
       }
     } else {
-      gems.push({
-        x: enemy.x,
-        y: enemy.y,
-        val: enemy.xp,
-        big: enemy.xp >= 7,
-        alive: true
-      });
+      spawnGem(enemy.x, enemy.y, enemy.xp, enemy.xp >= 7);
     }
   }
 
   function fireAutoWeapon() {
-    if (enemies.length === 0) return;
-    // Find nearest enemy (linear scan)
+    const activeEnemies = enemyPool.active;
+    if (activeEnemies.length === 0) return;
+
     let nearest = null;
-    let bestD2 = Infinity;
-    for (let i = 0; i < enemies.length; i++) {
-      const e = enemies[i];
-      if (!e.alive) continue;
-      const dx = e.x - player.x;
-      const dy = e.y - player.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < bestD2) {
-        bestD2 = d2;
-        nearest = e;
+    let bestD2 = 760 * 760;
+
+    if (useOptimized) {
+      // Expanding ring search in spatial grid (fast when enemies are nearby)
+      let candidates = spatialGrid.queryRadius(player.x, player.y, 320, queryBuffer);
+      if (candidates.length === 0) {
+        candidates = spatialGrid.queryRadius(player.x, player.y, 760, queryBuffer);
+      }
+      for (let i = 0; i < candidates.length; i++) {
+        const e = candidates[i];
+        if (!e.alive) continue;
+        const dx = e.x - player.x;
+        const dy = e.y - player.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) { bestD2 = d2; nearest = e; }
+      }
+    } else {
+      for (let i = 0; i < activeEnemies.length; i++) {
+        const e = activeEnemies[i];
+        if (!e.alive) continue;
+        const dx = e.x - player.x;
+        const dy = e.y - player.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) { bestD2 = d2; nearest = e; }
       }
     }
-    if (!nearest || bestD2 > 760 * 760) return;
+
+    if (!nearest) return;
 
     const baseAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
     const count = player.projectiles;
@@ -1341,21 +1568,32 @@
     for (let i = 0; i < count; i++) {
       const offset = (i - (count - 1) / 2) * spread;
       const a = baseAngle + offset;
-      // NAIVE: creates brand new projectile object & Set each shot
-      projectiles.push({
-        x: player.x,
-        y: player.y,
-        vx: Math.cos(a) * 560,
-        vy: Math.sin(a) * 560,
-        angle: a,
-        r: 6,
-        life: 1.35,
-        pierceLeft: player.pierce,
-        hitIds: new Set(),
-        alive: true
-      });
+      const p = projPool.acquire();
+      p.x = player.x;
+      p.y = player.y;
+      p.vx = Math.cos(a) * 560;
+      p.vy = Math.sin(a) * 560;
+      p.angle = a;
+      p.r = 6;
+      p.life = 1.35;
+      p.pierceLeft = player.pierce;
+      p.hitCount = 0;
+      p.alive = true;
     }
     AudioEngine.shoot();
+  }
+
+  function projHasHit(p, uid) {
+    for (let i = 0; i < p.hitCount; i++) {
+      if (p.hitIds[i] === uid) return true;
+    }
+    return false;
+  }
+
+  function projRecordHit(p, uid) {
+    if (p.hitCount < p.hitIds.length) {
+      p.hitIds[p.hitCount++] = uid;
+    }
   }
 
   function updateBossAbility(b, dt) {
@@ -1363,27 +1601,18 @@
       b.abilityTimer -= dt;
       if (b.abilityTimer <= 0) {
         b.abilityTimer = 5.2;
-        // Summon 6 wretches + Styx shockwave telegraph
         for (let i = 0; i < 6; i++) {
           const a = (Math.PI * 2 * i) / 6;
           spawnEnemy('wretch', b.x + Math.cos(a) * 52, b.y + Math.sin(a) * 52);
         }
-        telegraphs.push({
-          kind: 'shockwave',
-          x: b.x,
-          y: b.y,
-          r: 135,
-          life: 1.0,
-          maxLife: 1.0,
-          dmg: 22
-        });
+        spawnTelegraph('shockwave', b.x, b.y, 135, 0, 0, 1.0, 22);
       }
     } else if (b.type === 'minos') {
       if (b.dashTime > 0) {
         b.dashTime -= dt;
         b.x += b.dashVx * dt;
         b.y += b.dashVy * dt;
-        return true; // skip normal walk
+        return true;
       }
       if (b.chargeTime > 0) {
         b.chargeTime -= dt;
@@ -1399,15 +1628,7 @@
         b.abilityTimer = 4.6;
         b.chargeTime = 0.75;
         b.chargeAngle = Math.atan2(player.y - b.y, player.x - b.x);
-        telegraphs.push({
-          kind: 'line',
-          x: b.x,
-          y: b.y,
-          angle: b.chargeAngle,
-          len: 290,
-          life: 0.75,
-          maxLife: 0.75
-        });
+        spawnTelegraph('line', b.x, b.y, 0, b.chargeAngle, 290, 0.75, 0);
       }
     } else if (b.type === 'cerberus') {
       b.abilityTimer -= dt;
@@ -1416,23 +1637,34 @@
         const baseA = Math.atan2(player.y - b.y, player.x - b.x);
         for (let i = -1; i <= 1; i++) {
           const a = baseA + i * 0.28;
-          enemyProjectiles.push({
-            x: b.x,
-            y: b.y,
-            vx: Math.cos(a) * 260,
-            vy: Math.sin(a) * 260,
-            r: 8,
-            dmg: 18,
-            life: 3.2,
-            alive: true
-          });
+          const ep = enemyProjPool.acquire();
+          ep.x = b.x;
+          ep.y = b.y;
+          ep.vx = Math.cos(a) * 260;
+          ep.vy = Math.sin(a) * 260;
+          ep.r = 8;
+          ep.dmg = 18;
+          ep.life = 3.2;
+          ep.alive = true;
         }
       }
     }
     return false;
   }
 
+  function rebuildSpatialGrid() {
+    spatialGrid.clear();
+    const list = enemyPool.active;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].alive) spatialGrid.insert(list[i]);
+    }
+  }
+
+  // =========================================================================
+  // 12. MAIN UPDATE LOOP (OPTIMIZED SPATIAL HASH vs NAIVE O(N^2))
+  // =========================================================================
   function update(dt) {
+    pairChecksThisFrame = 0;
     elapsed += dt;
     if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
     if (bannerTimer > 0) {
@@ -1451,7 +1683,7 @@
       }
     }
 
-    // Boss schedule (45s, 90s, 135s, then loops stronger)
+    // Boss schedule
     const targetBoss = BOSS_SCHEDULE[nextBossIdx];
     const targetTime = targetBoss.time + bossCycle * 135;
     if (elapsed >= targetTime) {
@@ -1476,11 +1708,103 @@
     }
     if (player.invuln > 0) player.invuln -= dt;
 
-    // Auto-weapon fire
+    // Continuous enemy waves
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      const rate = Math.min(18, 1.8 + elapsed * 0.075);
+      const batch = Math.max(1, Math.floor(1 + elapsed / 35));
+      for (let i = 0; i < batch; i++) spawnEnemy(pickEnemyType());
+      spawnTimer += 1 / rate;
+    }
+
+    // Move enemies + boss abilities
+    const enemies = enemyPool.active;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e.alive) continue;
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.haloCd > 0) e.haloCd -= dt;
+      if (e.isBoss && updateBossAbility(e, dt)) continue;
+      const dx = player.x - e.x;
+      const dy = player.y - e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      e.x += (dx / dist) * e.speed * dt;
+      e.y += (dy / dist) * e.speed * dt;
+    }
+
+    // Build spatial grid before separation & combat
+    if (useOptimized) {
+      rebuildSpatialGrid();
+
+      // OPTIMIZED O(N) average enemy-enemy separation via Spatial Hash Grid
+      for (let i = 0; i < enemies.length; i++) {
+        const a = enemies[i];
+        if (!a.alive) continue;
+        const neighbors = spatialGrid.queryRadius(a.x, a.y, a.r + 24, queryBuffer);
+        for (let j = 0; j < neighbors.length; j++) {
+          const b = neighbors[j];
+          if (!b.alive || b.uid <= a.uid) continue; // Each pair checked once
+          pairChecksThisFrame++;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = (a.r + b.r) * 0.85;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minDist * minDist) {
+            let nx, ny, push;
+            if (d2 > 0.0001) {
+              const d = Math.sqrt(d2);
+              nx = dx / d;
+              ny = dy / d;
+              push = (minDist - d) * 0.5;
+            } else {
+              // Deterministic fallback so coincident enemies never stay stacked
+              const ang = (a.uid * 2.39996) % (Math.PI * 2);
+              nx = Math.cos(ang);
+              ny = Math.sin(ang);
+              push = minDist * 0.5;
+            }
+            a.x -= nx * push;
+            a.y -= ny * push;
+            b.x += nx * push;
+            b.y += ny * push;
+          }
+        }
+      }
+
+      // Refresh grid positions after separation for exact combat queries
+      rebuildSpatialGrid();
+    } else {
+      // NAIVE O(N^2) enemy-enemy separation
+      for (let i = 0; i < enemies.length; i++) {
+        const a = enemies[i];
+        if (!a.alive) continue;
+        for (let j = i + 1; j < enemies.length; j++) {
+          const b = enemies[j];
+          if (!b.alive) continue;
+          pairChecksThisFrame++;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = (a.r + b.r) * 0.85;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0.0001 && d2 < minDist * minDist) {
+            const d = Math.sqrt(d2);
+            const push = (minDist - d) * 0.5;
+            const nx = dx / d;
+            const ny = dy / d;
+            a.x -= nx * push;
+            a.y -= ny * push;
+            b.x += nx * push;
+            b.y += ny * push;
+          }
+        }
+      }
+    }
+
+    // Auto-weapon fire (uses spatial grid in Optimized mode)
     player.fireCooldown -= dt;
     if (player.fireCooldown <= 0) {
       fireAutoWeapon();
-      player.fireCooldown = 1 / player.fireRate;
+      player.fireCooldown += 1 / player.fireRate;
     }
 
     // Sacred Halo orbiting blades
@@ -1493,78 +1817,33 @@
         const a = player.haloAngle + (Math.PI * 2 * o) / orbs;
         const ox = player.x + Math.cos(a) * orbitR;
         const oy = player.y + Math.sin(a) * orbitR;
-        for (let i = 0; i < enemies.length; i++) {
-          const e = enemies[i];
+        const list = useOptimized
+          ? spatialGrid.queryRadius(ox, oy, 46, queryBuffer)
+          : enemies;
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
           if (!e.alive) continue;
+          pairChecksThisFrame++;
           const dx = e.x - ox;
           const dy = e.y - oy;
           const rr = e.r + 10;
-          if (dx * dx + dy * dy <= rr * rr) {
-            if (!e.haloCd || e.haloCd <= 0) {
-              e.haloCd = 0.35;
-              damageEnemy(e, haloDmg, false);
-            }
+          if (dx * dx + dy * dy <= rr * rr && e.haloCd <= 0) {
+            e.haloCd = 0.35;
+            damageEnemy(e, haloDmg, false);
           }
-        }
-      }
-    }
-
-    // Continuous enemy waves
-    spawnTimer -= dt;
-    if (spawnTimer <= 0) {
-      const rate = Math.min(18, 1.8 + elapsed * 0.075);
-      const batch = Math.max(1, Math.floor(1 + elapsed / 35));
-      for (let i = 0; i < batch; i++) spawnEnemy(pickEnemyType());
-      spawnTimer = 1 / rate;
-    }
-
-    // Move enemies + Boss abilities
-    let activeBoss = null;
-    for (let i = 0; i < enemies.length; i++) {
-      const e = enemies[i];
-      if (!e.alive) continue;
-      if (e.hitFlash > 0) e.hitFlash -= dt;
-      if (e.haloCd > 0) e.haloCd -= dt;
-      if (e.isBoss) {
-        activeBoss = e;
-        if (updateBossAbility(e, dt)) continue;
-      }
-      const dx = player.x - e.x;
-      const dy = player.y - e.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      e.x += (dx / dist) * e.speed * dt;
-      e.y += (dy / dist) * e.speed * dt;
-    }
-
-    // NAIVE O(N^2) enemy-enemy separation (major bottleneck at 500+ enemies!)
-    for (let i = 0; i < enemies.length; i++) {
-      const a = enemies[i];
-      if (!a.alive) continue;
-      for (let j = i + 1; j < enemies.length; j++) {
-        const b = enemies[j];
-        if (!b.alive) continue;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const minDist = (a.r + b.r) * 0.85;
-        const d2 = dx * dx + dy * dy;
-        if (d2 > 0.0001 && d2 < minDist * minDist) {
-          const d = Math.sqrt(d2);
-          const push = (minDist - d) * 0.5;
-          const nx = dx / d;
-          const ny = dy / d;
-          a.x -= nx * push;
-          a.y -= ny * push;
-          b.x += nx * push;
-          b.y += ny * push;
         }
       }
     }
 
     // Enemy -> Player collision
     if (player.invuln <= 0) {
-      for (let i = 0; i < enemies.length; i++) {
-        const e = enemies[i];
+      const nearPlayer = useOptimized
+        ? spatialGrid.queryRadius(player.x, player.y, player.r + 42, queryBuffer)
+        : enemies;
+      for (let i = 0; i < nearPlayer.length; i++) {
+        const e = nearPlayer[i];
         if (!e.alive) continue;
+        pairChecksThisFrame++;
         const dx = player.x - e.x;
         const dy = player.y - e.y;
         const rr = player.r + e.r - 3;
@@ -1583,9 +1862,10 @@
       }
     }
 
-    // Move projectiles & NAIVE O(N * M) Projectile -> Enemy collision
-    for (let i = 0; i < projectiles.length; i++) {
-      const p = projectiles[i];
+    // Move projectiles & Projectile -> Enemy collision
+    const projs = projPool.active;
+    for (let i = 0; i < projs.length; i++) {
+      const p = projs[i];
       if (!p.alive) continue;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -1595,14 +1875,19 @@
         continue;
       }
 
-      for (let j = 0; j < enemies.length; j++) {
-        const e = enemies[j];
-        if (!e.alive || p.hitIds.has(e.id)) continue;
+      const candidates = useOptimized
+        ? spatialGrid.queryRadius(p.x, p.y, p.r + 38, queryBuffer)
+        : enemies;
+
+      for (let j = 0; j < candidates.length; j++) {
+        const e = candidates[j];
+        if (!e.alive || projHasHit(p, e.uid)) continue;
+        pairChecksThisFrame++;
         const dx = e.x - p.x;
         const dy = e.y - p.y;
         const rr = e.r + p.r;
         if (dx * dx + dy * dy <= rr * rr) {
-          p.hitIds.add(e.id);
+          projRecordHit(p, e.uid);
           const isCrit = Math.random() < player.critChance;
           const dmg = isCrit ? Math.round(player.damage * player.critMult) : player.damage;
           damageEnemy(e, dmg, isCrit);
@@ -1619,8 +1904,9 @@
     }
 
     // Boss enemy projectiles
-    for (let i = 0; i < enemyProjectiles.length; i++) {
-      const ep = enemyProjectiles[i];
+    const eProjs = enemyProjPool.active;
+    for (let i = 0; i < eProjs.length; i++) {
+      const ep = eProjs[i];
       if (!ep.alive) continue;
       ep.x += ep.vx * dt;
       ep.y += ep.vy * dt;
@@ -1641,9 +1927,10 @@
       }
     }
 
-    // Telegraphs (Charon shockwave, Minos dash line, Smite burst)
-    for (let i = 0; i < telegraphs.length; i++) {
-      const t = telegraphs[i];
+    // Telegraphs
+    const teles = telegraphPool.active;
+    for (let i = 0; i < teles.length; i++) {
+      const t = teles[i];
       t.life -= dt;
       if (t.life <= 0 && t.kind === 'shockwave') {
         screenShake = 7;
@@ -1661,7 +1948,8 @@
       }
     }
 
-    // XP Gems pickup & magnet
+    // XP Gems
+    const gems = gemPool.active;
     const pr2 = player.pickupRadius * player.pickupRadius;
     for (let i = 0; i < gems.length; i++) {
       const g = gems[i];
@@ -1689,26 +1977,51 @@
     }
 
     // Particles & floating texts
-    for (let i = 0; i < particles.length; i++) {
-      const pt = particles[i];
+    const pts = particlePool.active;
+    for (let i = 0; i < pts.length; i++) {
+      const pt = pts[i];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       pt.life -= dt;
     }
-    for (let i = 0; i < floatTexts.length; i++) {
-      const ft = floatTexts[i];
+    const fts = floatTextPool.active;
+    for (let i = 0; i < fts.length; i++) {
+      const ft = fts[i];
       ft.y += ft.vy * dt;
       ft.life -= dt;
     }
 
-    // NAIVE: filter() allocates new arrays every frame (GC pressure)
-    enemies = enemies.filter(e => e.alive);
-    projectiles = projectiles.filter(p => p.alive);
-    enemyProjectiles = enemyProjectiles.filter(p => p.alive);
-    gems = gems.filter(g => g.alive);
-    particles = particles.filter(p => p.life > 0);
-    floatTexts = floatTexts.filter(f => f.life > 0);
-    telegraphs = telegraphs.filter(t => t.life > 0);
+    // In-place O(1) swap-remove pool compaction (ZERO array allocations!)
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      if (!enemies[i].alive) enemyPool.releaseAt(i);
+    }
+    for (let i = projs.length - 1; i >= 0; i--) {
+      if (!projs[i].alive) projPool.releaseAt(i);
+    }
+    for (let i = eProjs.length - 1; i >= 0; i--) {
+      if (!eProjs[i].alive) enemyProjPool.releaseAt(i);
+    }
+    for (let i = gems.length - 1; i >= 0; i--) {
+      if (!gems[i].alive) gemPool.releaseAt(i);
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      if (pts[i].life <= 0) particlePool.releaseAt(i);
+    }
+    for (let i = fts.length - 1; i >= 0; i--) {
+      if (fts[i].life <= 0) floatTextPool.releaseAt(i);
+    }
+    for (let i = teles.length - 1; i >= 0; i--) {
+      if (teles[i].life <= 0) telegraphPool.releaseAt(i);
+    }
+
+    // Select active live boss AFTER combat (fixes dead-boss HUD glitch)
+    let activeBoss = null;
+    for (let i = 0; i < enemies.length; i++) {
+      if (enemies[i].isBoss && enemies[i].alive) {
+        activeBoss = enemies[i];
+        break;
+      }
+    }
 
     // Update Gameplay HUD
     elXpFill.style.width = Math.min(100, (player.xp / player.xpToNext) * 100) + '%';
@@ -1746,47 +2059,61 @@
   }
 
   // =========================================================================
-  // 9. RENDERING (GOTHIC CATHEDRAL FLOOR + PIXEL SPRITES)
+  // 13. RENDERING (OFFSCREEN SPRITE CACHE + PATTERN FLOOR vs NAIVE)
   // =========================================================================
   function render() {
     const circ = CIRCLES[currentCircleIdx] || CIRCLES[0];
-    ctx.fillStyle = circ.bg;
-    ctx.fillRect(0, 0, W, H);
-
-    if (!player) return;
+    if (!player) {
+      ctx.fillStyle = circ.bg;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
 
     const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
     const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
-    const camX = player.x - W / 2 + shakeX;
-    const camY = player.y - H / 2 + shakeY;
+    const camX = Math.floor(player.x - W / 2 + shakeX);
+    const camY = Math.floor(player.y - H / 2 + shakeY);
 
     // Cathedral stone tile floor
-    const tile = 64;
-    const startX = Math.floor(camX / tile) * tile;
-    const startY = Math.floor(camY / tile) * tile;
-    ctx.strokeStyle = circ.line;
-    ctx.lineWidth = 1;
-    for (let x = startX; x < camX + W + tile; x += tile) {
-      for (let y = startY; y < camY + H + tile; y += tile) {
-        const sx = Math.floor(x - camX);
-        const sy = Math.floor(y - camY);
-        if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
-          ctx.fillStyle = circ.tile;
-          ctx.fillRect(sx, sy, tile, tile);
-        }
-        ctx.strokeRect(sx + 0.5, sy + 0.5, tile, tile);
-        // Subtle gothic cross ornament on every 4th tile
-        if ((Math.floor(x / tile) % 4 === 0) && (Math.floor(y / tile) % 4 === 0)) {
-          ctx.fillStyle = circ.line;
-          ctx.fillRect(sx + 30, sy + 18, 4, 28);
-          ctx.fillRect(sx + 20, sy + 26, 24, 4);
+    if (useOptimized) {
+      const pat = FLOOR_PATTERNS[currentCircleIdx];
+      const ox = -((camX % 256) + 256) % 256;
+      const oy = -((camY % 256) + 256) % 256;
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.fillStyle = pat;
+      ctx.fillRect(-ox, -oy, W + 256, H + 256);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = circ.bg;
+      ctx.fillRect(0, 0, W, H);
+      const tile = 64;
+      const startX = Math.floor(camX / tile) * tile;
+      const startY = Math.floor(camY / tile) * tile;
+      ctx.strokeStyle = circ.line;
+      ctx.lineWidth = 1;
+      for (let x = startX; x < camX + W + tile; x += tile) {
+        for (let y = startY; y < camY + H + tile; y += tile) {
+          const sx = Math.floor(x - camX);
+          const sy = Math.floor(y - camY);
+          if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
+            ctx.fillStyle = circ.tile;
+            ctx.fillRect(sx, sy, tile, tile);
+          }
+          ctx.strokeRect(sx + 0.5, sy + 0.5, tile, tile);
+          if ((Math.floor(x / tile) % 4 === 0) && (Math.floor(y / tile) % 4 === 0)) {
+            ctx.fillStyle = circ.line;
+            ctx.fillRect(sx + 30, sy + 18, 4, 28);
+            ctx.fillRect(sx + 20, sy + 26, 24, 4);
+          }
         }
       }
     }
 
     // Telegraphs
-    for (let i = 0; i < telegraphs.length; i++) {
-      const t = telegraphs[i];
+    const teles = telegraphPool.active;
+    for (let i = 0; i < teles.length; i++) {
+      const t = teles[i];
       const sx = t.x - camX;
       const sy = t.y - camY;
       const ratio = 1 - t.life / t.maxLife;
@@ -1817,40 +2144,61 @@
     }
 
     // XP Gems
+    const gems = gemPool.active;
     for (let i = 0; i < gems.length; i++) {
       const g = gems[i];
-      const sx = g.x - camX;
-      const sy = g.y - camY;
-      if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+      const sx = (g.x - camX) | 0;
+      const sy = (g.y - camY) | 0;
+      if (sx < -16 || sx > W + 16 || sy < -16 || sy > H + 16) continue;
       const s = g.big ? 6 : 4;
       ctx.fillStyle = g.big ? '#fde047' : '#60a5fa';
-      ctx.fillRect(Math.floor(sx - s / 2), Math.floor(sy - s), s, s * 2);
-      ctx.fillRect(Math.floor(sx - s), Math.floor(sy - s / 2), s * 2, s);
+      ctx.fillRect(sx - (s >> 1), sy - s, s, s * 2);
+      ctx.fillRect(sx - s, sy - (s >> 1), s * 2, s);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(Math.floor(sx - 1), Math.floor(sy - 1), 2, 2);
+      ctx.fillRect(sx - 1, sy - 1, 2, 2);
     }
 
-    // Enemies (NAIVE pixel-by-pixel fillRect loop every frame!)
-    for (let i = 0; i < enemies.length; i++) {
-      const e = enemies[i];
-      const sx = e.x - camX;
-      const sy = e.y - camY;
-      if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
-      drawSpriteNaive(SPRITES[e.sprite], sx, sy, e.px, e.hitFlash > 0);
-      if (e.isBoss) {
-        ctx.strokeStyle = 'rgba(217, 167, 74, 0.55)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(sx, sy, e.r + 8, 0, Math.PI * 2);
-        ctx.stroke();
+    // Enemies (Offscreen Sprite Cache drawImage vs Naive per-pixel fillRect)
+    const enemies = enemyPool.active;
+    if (useOptimized) {
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        const sx = (e.x - camX) | 0;
+        const sy = (e.y - camY) | 0;
+        if (sx < -64 || sx > W + 64 || sy < -64 || sy > H + 64) continue;
+        const cached = SPRITE_CACHE[e.sprite];
+        ctx.drawImage(e.hitFlash > 0 ? cached.flash : cached.normal, sx - cached.hw, sy - cached.hh);
+        if (e.isBoss) {
+          ctx.strokeStyle = 'rgba(217, 167, 74, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, e.r + 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    } else {
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        const sx = e.x - camX;
+        const sy = e.y - camY;
+        if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
+        drawSpriteNaive(SPRITES[e.sprite], sx, sy, e.px, e.hitFlash > 0);
+        if (e.isBoss) {
+          ctx.strokeStyle = 'rgba(217, 167, 74, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, e.r + 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     }
 
     // Player
-    const px = player.x - camX;
-    const py = player.y - camY;
-    const blink = player.invuln > 0 && Math.floor(player.invuln * 20) % 2 === 0;
-    drawSpriteNaive(SPRITES.player, px, py, 2.8, blink);
+    const px = (player.x - camX) | 0;
+    const py = (player.y - camY) | 0;
+    const blink = player.invuln > 0 && ((player.invuln * 20) | 0) % 2 === 0;
+    const pCache = SPRITE_CACHE.player;
+    ctx.drawImage(blink ? pCache.flash : pCache.normal, px - pCache.hw, py - pCache.hh);
 
     // Sacred Halo orbs
     if (player.haloLevel > 0) {
@@ -1858,8 +2206,8 @@
       const orbitR = 68 + player.haloLevel * 8;
       for (let o = 0; o < orbs; o++) {
         const a = player.haloAngle + (Math.PI * 2 * o) / orbs;
-        const ox = px + Math.cos(a) * orbitR;
-        const oy = py + Math.sin(a) * orbitR;
+        const ox = (px + Math.cos(a) * orbitR) | 0;
+        const oy = (py + Math.sin(a) * orbitR) | 0;
         ctx.fillStyle = '#fde047';
         ctx.fillRect(ox - 5, oy - 5, 10, 10);
         ctx.fillStyle = '#ffffff';
@@ -1867,12 +2215,13 @@
       }
     }
 
-    // Player Projectiles (Holy Spears)
-    for (let i = 0; i < projectiles.length; i++) {
-      const p = projectiles[i];
+    // Player Projectiles
+    const projs = projPool.active;
+    for (let i = 0; i < projs.length; i++) {
+      const p = projs[i];
       const sx = p.x - camX;
       const sy = p.y - camY;
-      if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
+      if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(p.angle);
@@ -1884,10 +2233,11 @@
     }
 
     // Boss Projectiles
-    for (let i = 0; i < enemyProjectiles.length; i++) {
-      const ep = enemyProjectiles[i];
-      const sx = ep.x - camX;
-      const sy = ep.y - camY;
+    const eProjs = enemyProjPool.active;
+    for (let i = 0; i < eProjs.length; i++) {
+      const ep = eProjs[i];
+      const sx = (ep.x - camX) | 0;
+      const sy = (ep.y - camY) | 0;
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(sx - 6, sy - 6, 12, 12);
       ctx.fillStyle = '#fde047';
@@ -1895,19 +2245,23 @@
     }
 
     // Particles
-    for (let i = 0; i < particles.length; i++) {
-      const pt = particles[i];
+    const pts = particlePool.active;
+    for (let i = 0; i < pts.length; i++) {
+      const pt = pts[i];
       ctx.fillStyle = pt.color;
-      ctx.fillRect(Math.floor(pt.x - camX), Math.floor(pt.y - camY), pt.size, pt.size);
+      ctx.fillRect((pt.x - camX) | 0, (pt.y - camY) | 0, pt.size, pt.size);
     }
 
     // Floating damage numbers
-    ctx.textAlign = 'center';
-    for (let i = 0; i < floatTexts.length; i++) {
-      const ft = floatTexts[i];
-      ctx.font = ft.big ? 'bold 16px monospace' : 'bold 12px monospace';
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x - camX, ft.y - camY);
+    const fts = floatTextPool.active;
+    if (fts.length > 0) {
+      ctx.textAlign = 'center';
+      for (let i = 0; i < fts.length; i++) {
+        const ft = fts[i];
+        ctx.font = ft.big ? 'bold 16px monospace' : 'bold 12px monospace';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x - camX, ft.y - camY);
+      }
     }
 
     // Gothic Vignette
@@ -1919,7 +2273,7 @@
   }
 
   // =========================================================================
-  // 10. MAIN LOOP & PERFORMANCE HUD (0.5s ROLLING AVERAGE)
+  // 14. MAIN LOOP & PERFORMANCE HUD (0.5s ROLLING AVERAGE)
   // =========================================================================
   function loop(now) {
     const rawDt = (now - lastFrameNow) / 1000;
@@ -1933,7 +2287,6 @@
     render();
     const workMs = performance.now() - workStart;
 
-    // Rolling 0.5s FPS average
     frameSamples.push({ t: now, ms: workMs });
     while (frameSamples.length > 0 && now - frameSamples[0].t > 500) {
       frameSamples.shift();
@@ -1953,21 +2306,25 @@
 
       elFps.textContent = avgFps.toFixed(1);
       elFps.className = 'val ' + (avgFps >= 55 ? 'fps-good' : avgFps >= 35 ? 'fps-mid' : 'fps-bad');
-      elEnemies.textContent = String(enemies.length);
-      elProjectiles.textContent = String(projectiles.length + enemyProjectiles.length);
+      elEnemies.textContent = String(enemyPool.active.length);
+      elProjectiles.textContent = String(projPool.active.length + enemyProjPool.active.length);
       elMs.textContent = avgMs.toFixed(1) + ' ms';
+      elChecks.textContent = pairChecksThisFrame.toLocaleString();
     }
 
     requestAnimationFrame(loop);
   }
 
   // =========================================================================
-  // 11. EVENTS
+  // 15. EVENTS (GUARDED AGAINST e.repeat)
   // =========================================================================
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
+    if (e.repeat) return;
     if (e.code === 'KeyF' || e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
       stressTestSpawn100();
+    } else if (e.code === 'KeyO') {
+      toggleEngineMode();
     } else if (e.code === 'KeyM') {
       AudioEngine.toggleMute();
     } else if (state === 'LEVELUP') {
@@ -1988,6 +2345,7 @@
     renderMetaUI();
   });
 
+  updateModeHUD();
   renderMetaUI();
   requestAnimationFrame(loop);
 })();
