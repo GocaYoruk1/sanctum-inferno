@@ -38,7 +38,7 @@
   /* Language Switcher */
   #lang-toggle {
     position: fixed;
-    top: 148px;
+    top: 162px;
     right: 14px;
     z-index: 35;
     background: rgba(16, 12, 18, 0.92);
@@ -621,7 +621,7 @@
         cerberus: { name: 'CERBERUS — THREE-HEADED HOUND', sub: 'WARDEN OF GLUTTONY' }
       },
       meta: {
-        vitality: { name: 'Sanctified Blood', desc: '+12 Starting Max HP / rank' },
+        vitality: { name: 'Sanctified Blood', desc: '+12 Max HP & +0.3/s Regen / rank' },
         might:    { name: 'Blessed Iron',     desc: '+10% Base Damage / rank' },
         fortune:  { name: 'Gilded Omen',      desc: '+4% Base Crit / rank' },
         stride:   { name: 'Pilgrim Stride',   desc: '+6% Move Speed / rank' }
@@ -633,12 +633,12 @@
         litany_nails:   { name: 'Litany of Nails', desc: '+20% Fire Rate.' },
         split_spear:    { name: 'Split Spear',     desc: '+1 Extra Holy Spear per volley.' },
         piercing_faith: { name: 'Piercing Faith',  desc: 'Spears pierce +1 additional sinner.' },
-        blood_fuel:     { name: 'Blood is Fuel',   desc: 'Restore vitality every few kills (faster each rank).' },
+        blood_fuel:     { name: 'Blood is Fuel',   desc: '+1.2 HP/s Regen & heal +5 HP every few kills.' },
         sacred_halo:    { name: 'Sacred Halo',     desc: 'Summons orbiting holy blades that sear nearby foes.' },
         searing_bolt:   { name: 'Searing Bolt',    desc: '+25% Base Spear Damage.' },
         swift_steps:    { name: 'Swift Steps',     desc: '+15% Movement Speed.' },
         relic_magnet:   { name: 'Relic Magnet',    desc: '+45% XP Gem Pickup Radius.' },
-        vessel_light:   { name: 'Vessel of Light', desc: '+25 Max Vitality and heal 25 immediately.' }
+        vessel_light:   { name: 'Vessel of Light', desc: '+25 Max Vitality, +0.5 HP/s Regen & heal 25.' }
       }
     },
     tr: {
@@ -689,7 +689,7 @@
         cerberus: { name: 'CERBERUS — ÜÇ BAŞLI TAZI', sub: 'OBURLUK BEKÇİSİ' }
       },
       meta: {
-        vitality: { name: 'Kutsanmış Kan',    desc: '+12 Başlangıç Canı / seviye' },
+        vitality: { name: 'Kutsanmış Kan',    desc: '+12 Can & +0.3/s Yenileme / svy' },
         might:    { name: 'Mübarek Demir',    desc: '+%10 Taban Hasar / seviye' },
         fortune:  { name: 'Altın Kehanet',    desc: '+%4 Kritik Şansı / seviye' },
         stride:   { name: 'Hacı Adımı',       desc: '+%6 Hareket Hızı / seviye' }
@@ -701,12 +701,12 @@
         litany_nails:   { name: 'Çivi Ayini',      desc: '+%20 Ateş Hızı.' },
         split_spear:    { name: 'Çifte Mızrak',    desc: 'Her atışta +1 ekstra Kutsal Mızrak.' },
         piercing_faith: { name: 'Delici İnanç',    desc: 'Mızraklar +1 fazla günahkârı delip geçer.' },
-        blood_fuel:     { name: 'Kan Yakıttır',    desc: 'Her birkaç öldürmede can yeniler (seviyeyle hızlanır).' },
+        blood_fuel:     { name: 'Kan Yakıttır',    desc: '+1.2 Can/sn yenileme ve her birkaç öldürmede +5 can.' },
         sacred_halo:    { name: 'Kutsal Hale',     desc: 'Etrafında dönen kutsal bıçaklar yakındakileri yakar.' },
         searing_bolt:   { name: 'Yakıcı Mızrak',   desc: '+%25 Taban Mızrak Hasarı.' },
         swift_steps:    { name: 'Çevik Adımlar',   desc: '+%15 Hareket Hızı.' },
         relic_magnet:   { name: 'Kutsal Mıknatıs', desc: '+%45 XP Taşı Çekim Menzili.' },
-        vessel_light:   { name: 'Işık Kadehi',     desc: '+25 Maksimum Can ve anında 25 iyileşme.' }
+        vessel_light:   { name: 'Işık Kadehi',     desc: '+25 Maksimum Can, +0.5 Can/sn yenileme ve 25 iyileşme.' }
       }
     }
   };
@@ -797,402 +797,298 @@
   })();
 
   // =========================================================================
-  // 4. HIGH-DETAIL GOTHIC PIXEL ART (SHADED + 2-FRAME ANIM + LEFT/RIGHT CACHE)
+  // 4. HIGH-CLARITY GOTHIC PIXEL ART (PROCEDURAL 2px GRID + 2-FRAME + FLIP CACHE)
   // =========================================================================
-  const PALETTE = {
-    '.': null,
-    'o': '#0b080d', // deep gothic outline
-    'k': '#1b1622', // obsidian iron
-    'd': '#2f2738', // dark steel / robe shadow
-    's': '#534761', // steel midtone
-    'S': '#7e7191', // steel specular highlight
-    'c': '#5c1118', // dark dried blood cloak
-    'r': '#a31c24', // crimson cloak
-    'R': '#ef4444', // bright crimson / demon eye
-    'f': '#f97316', // hellfire orange
-    'g': '#b8832b', // antique bronze-gold
-    'G': '#f4c85b', // cathedral gold
-    'Y': '#fff2b2', // radiant halo core
-    'w': '#eee5d5', // bone / ivory highlight
-    'm': '#b8ab9a', // weathered marble / bone mid
-    'M': '#7c7065', // bone / stone shadow
-    'p': '#3c2e54', // shade deep violet
-    'P': '#6e5791', // shade mid violet
-    'l': '#a892c9', // spectral lavender glow
-    'b': '#4d1e1b', // burnt rust robe
-    'B': '#7d332a', // rust highlight
-    't': '#22d3ee', // styx spectral cyan
-    'T': '#a5f3fc'  // styx bright soul glow
+  const SPRITE_DIMS = {
+    player:   { w: 48, h: 54 },
+    wretch:   { w: 40, h: 34 },
+    husk:     { w: 42, h: 48 },
+    brute:    { w: 54, h: 56 },
+    seraph:   { w: 56, h: 50 },
+    charon:   { w: 76, h: 84 },
+    minos:    { w: 72, h: 84 },
+    cerberus: { w: 88, h: 74 }
   };
 
-  // Rich shaded 16x16 to 24x24 gothic pixel art with 2-frame walk/float animation
-  const SPRITES = {
-    // THE PILGRIM — Pointed gothic helm (Blasphemous/Penitent style), radiant halo, crimson cloak
-    player: [
-      [
-        '....oGYYYYGo....',
-        '...oG......Go...',
-        '......oGGo......',
-        '.....okSSko.....',
-        '....okSssSko....',
-        '....okwoowko....',
-        '...ccokddkocc...',
-        '..crroGddGorro..',
-        '.crroddGGddorro.',
-        '.crokddGGddkorc.',
-        '..cokddddddkoc..',
-        '..cckddSSddkcc..',
-        '...okddkkddko...',
-        '...okdko.kdko...',
-        '...okko...kko...',
-        '....oo.....oo...'
-      ],
-      [
-        '.....oGYYGo.....',
-        '...oG......Go...',
-        '......oGGo......',
-        '.....okSSko.....',
-        '....okSssSko....',
-        '....okwoowko....',
-        '...ccokddkocc...',
-        '..crroGddGorro..',
-        '.crroddGGddorro.',
-        '.crokddGGddkorc.',
-        '..cokddddddkoc..',
-        '...ckddSSddkc...',
-        '...okddkkddko...',
-        '....okdkokdko...',
-        '....okko.okko...',
-        '.....oo...oo....'
-      ]
-    ],
-    // WRETCH — Hunched spectral shadow fiend with glowing eyes and claws
-    wretch: [
-      [
-        '....oooo....',
-        '..oopPPpoo..',
-        '.opPlllPPpo.',
-        '.opToooTppo.',
-        '.opPPPPPPpo.',
-        'ooppPkkPppoo',
-        'op.opPPpo.po',
-        'o..opPPpo..o',
-        '...op..po...',
-        '..op....po..',
-        '..o......o..'
-      ],
-      [
-        '....oooo....',
-        '..oopPPpoo..',
-        '.opPlllPPpo.',
-        '.opToooTppo.',
-        '.opPPPPPPpo.',
-        '.oppPkkPppo.',
-        'oop.pPPp.poo',
-        'o..opPPpo..o',
-        '....oppo....',
-        '...op..po...',
-        '...o....o...'
-      ]
-    ],
-    // HUSK — Cracked ivory skull mask, exposed ribcage, tattered rust-crimson shroud (ULTRAKILL vibe)
-    husk: [
-      [
-        '....oooooo....',
-        '...omwwwwmo...',
-        '..omwwoowwmo..',
-        '..omRooRoMmo..',
-        '...omwMMwmo...',
-        '..oobmwwmboo..',
-        '.obBbwMMwbBbo.',
-        '.obBbmwwmbBbo.',
-        '.obbBMmmMBbbo.',
-        '..obBbbbbBbo..',
-        '..obbbccbbbo..',
-        '...obb..bbo...',
-        '..oob....boo..',
-        '..oo......oo..'
-      ],
-      [
-        '....oooooo....',
-        '...omwwwwmo...',
-        '..omwwoowwmo..',
-        '..omRooRoMmo..',
-        '...omwMMwmo...',
-        '..oobmwwmboo..',
-        '.obBbwMMwbBbo.',
-        '.obBbmwwmbBbo.',
-        '.obbBMmmMBbbo.',
-        '..obBbbbbBbo..',
-        '...obbccbbo...',
-        '...obb..bbo...',
-        '...oob..boo...',
-        '...oo....oo...'
-      ]
-    ],
-    // INQUISITOR BRUTE — Horned iron cathedral juggernaut with crimson-gold cross cuirass
-    brute: [
-      [
-        '..oo........oo..',
-        '.oSoo.oooo.ooSo.',
-        '.oSkoosSSsookSo.',
-        '..ookssddsskoo..',
-        '..okdRRddRRdko..',
-        '.ookddddddddkoo.',
-        'okSSddgGGgddSSko',
-        'okSddgGrrGgddSko',
-        'okddgGRrrRGgddko',
-        'okdddgGrrGgdddko',
-        '.okdddgGGgdddko.',
-        '.okddddggddddko.',
-        '..okdddkkdddko..',
-        '..okddko.kddko..',
-        '..okSko...kSko..',
-        '..oooo.....oooo.'
-      ],
-      [
-        '..oo........oo..',
-        '.oSoo.oooo.ooSo.',
-        '.oSkoosSSsookSo.',
-        '..ookssddsskoo..',
-        '..okdRRddRRdko..',
-        '.ookddddddddkoo.',
-        'okSSddgGGgddSSko',
-        'okSddgGrrGgddSko',
-        'okddgGRrrRGgddko',
-        'okdddgGrrGgdddko',
-        '.okdddgGGgdddko.',
-        '.okddddggddddko.',
-        '..okdddkkdddko..',
-        '...okddkokddko..',
-        '...okSko.okSko..',
-        '...oooo...oooo..'
-      ]
-    ],
-    // FALLEN SERAPH — Scorched six-wing fallen angel with burning eyes & golden halo shards
-    seraph: [
-      [
-        'oG............Go',
-        'oGYo..oGGo..oYGo',
-        '.oGYoomwwmooYGo.',
-        '..oGomwRRwmoGo..',
-        'oG.oGmmwwmmGo.Go',
-        'oGYo.okrrko.oYGo',
-        '.oGooGdkkdGooGo.',
-        '..oo.okddko.oo..',
-        '.....okrrko.....',
-        '....oG.kk.Go....',
-        '....o..oo..o....'
-      ],
-      [
-        '................',
-        'oG....oGGo....Go',
-        'oGYo.omwwmo.oYGo',
-        '.oGYomwRRwmoYGo.',
-        '..oGommwwmmoGo..',
-        'oG.oGokrrkoGo.Go',
-        'oGYo.GdkkdG.oYGo',
-        '.oG..okddko..Go.',
-        '.....okrrko.....',
-        '.....oGkkGo.....',
-        '......oooo......'
-      ]
-    ],
-    // BOSS 1: CHARON — Hooded Ferryman of Styx with spectral cyan lantern-eyes and long golden oar/scythe
-    charon: [
-      [
-        '.......oooooooo.....oG',
-        '.....ookddddddkoo..oGY',
-        '....okddssssssddko.oG.',
-        '...okddsoooooosddkoG..',
-        '...okdsoooooooosdkG...',
-        '...okdoTTooooTTodko...',
-        '...okdoooooooooooko...',
-        '..ookddkttTTttkddkoo..',
-        '.okdddskttttttksdddko.',
-        'okddddskkttttkksddddko',
-        'okddskdddkttkdddkdddkG',
-        'okddskddddddddddkdddkG',
-        'okddskdddtddtdddkdddkG',
-        '.okdskddddddddddkddkoG',
-        '.okddkddddddddddkddko.',
-        '..okdkddddddddddkdkog.',
-        '..okdkddkddddkddkdkog.',
-        '...ookddkddddkddkoog..',
-        '....okddddddddddkoo...',
-        '.....oookkkkkkooo.....'
-      ],
-      [
-        '.......oooooooo....oGY',
-        '.....ookddddddkoo..oG.',
-        '....okddssssssddko.oG.',
-        '...okddsoooooosddkoG..',
-        '...okdsoooooooosdkG...',
-        '...okdoTTooooTTodko...',
-        '...okdoooooooooooko...',
-        '..ookddkttTTttkddkoo..',
-        '.okdddskttttttksdddko.',
-        'okddddskkttttkksddddko',
-        'okddskdddkttkdddkdddkG',
-        'okddskddddddddddkdddkG',
-        'okddskdddtddtdddkdddkG',
-        '.okdskddddddddddkddkoG',
-        '..okdkddddddddddkdkog.',
-        '..okdkddddddddddkdkog.',
-        '...okdddkddddkdddkoog.',
-        '...ookddkddddkddkoog..',
-        '....oookddddddkooo....',
-        '......oooooooooo......'
-      ]
-    ],
-    // BOSS 2: MINOS — Marble Judge of the Damned with towering cathedral crown & hollow void face
-    minos: [
-      [
-        '....oY..oYYo..Yo....',
-        '....oGooGYYGooGo....',
-        '....oGGGGGGGGGGoo...',
-        '....ogggggggggggo...',
-        '...oommwwwwwwmmoo...',
-        '..omwwwwwwwwwwwwmo..',
-        '..omwwoooooooowwmo..',
-        '..omwwoooooooowwmo..',
-        '..omwwoooooooowwmo..',
-        '..ommmwwwwwwwwmmmo..',
-        '.ommMMmwwwwwwmMMmmo.',
-        'ommmMmwwoooowwmMmmmo',
-        'ommMmwGwwwwwwGwmMmmo',
-        'ommMmwGGwwwwGGwmMmmo',
-        '.ommMmwGwwwwGwmMmmo.',
-        '.ommMMmwwwwwwmMMmmo.',
-        '..ommMMmMMMMmMMmmo..',
-        '..ommMMmo..omMMmmo..',
-        '..omMMmo....omMMmo..',
-        '..ooooo......ooooo..'
-      ],
-      [
-        '....oG..oYYo..Go....',
-        '....oYooGYYGooYo....',
-        '....oGGGGGGGGGGoo...',
-        '....ogggggggggggo...',
-        '...oommwwwwwwmmoo...',
-        '..omwwwwwwwwwwwwmo..',
-        '..omwwoooooooowwmo..',
-        '..omwwoooooooowwmo..',
-        '..omwwoooooooowwmo..',
-        '..ommmwwwwwwwwmmmo..',
-        '.ommMMmwwwwwwmMMmmo.',
-        'ommmMmwwoooowwmMmmmo',
-        'ommMmwGwwwwwwGwmMmmo',
-        'ommMmwGGwwwwGGwmMmmo',
-        '.ommMmwGwwwwGwmMmmo.',
-        '.ommMMmwwwwwwmMMmmo.',
-        '..ommMMmMMMMmMMmmo..',
-        '...ommMMmoomMMmmo...',
-        '...omMMmo..omMMmo...',
-        '...ooooo....ooooo...'
-      ]
-    ],
-    // BOSS 3: CERBERUS — Three-headed obsidian-crimson hound with blazing hellfire eyes & jaws
-    cerberus: [
-      [
-        '.ooo.....oooo.....ooo.',
-        'okRko...okRRko...okRko',
-        'oRYRko.okRYYRko.okRYRo',
-        'okRRkkoookRRkoookkRRko',
-        'okfRkkdddddddddkkRfko.',
-        '.okkkdddddddddddkkko..',
-        '.okdddddrrrrrddddko...',
-        'okddddrrRRRRRrrdddko..',
-        'okdddrRRffYffRRrdddko.',
-        'okdddrRRfYYYfRRrdddko.',
-        'okddddrrRRRRRrrddddko.',
-        'okddddddrrrrrddddddko.',
-        '.okddkddddddddddkddko.',
-        '.okddkddkddddkddkddko.',
-        '..okko..okddko..okko..',
-        '..ooo....oooo....ooo..'
-      ],
-      [
-        '.ooo.....oooo.....ooo.',
-        'okRko...okRRko...okRko',
-        'oRffko.okRffRko.okffRo',
-        'okRRkkoookRRkoookkRRko',
-        'okYRkkdddddddddkkRYko.',
-        '.okkkdddddddddddkkko..',
-        '.okdddddrrrrrddddko...',
-        'okddddrrRRRRRrrdddko..',
-        'okdddrRRfYYYfRRrdddko.',
-        'okdddrRRffYffRRrdddko.',
-        'okddddrrRRRRRrrddddko.',
-        'okddddddrrrrrddddddko.',
-        '.okddkddddddddddkddko.',
-        '..okdkddkddddkddkdko..',
-        '...okko.okddko.okko...',
-        '...ooo...oooo...ooo...'
-      ]
-    ]
-  };
+  function renderPixelArt(c, key, frame, flashWhite) {
+    // Helper: crisp 2px pixel block
+    const P = (x, y, w, h, col) => {
+      c.fillStyle = flashWhite ? '#ffffff' : col;
+      c.fillRect(x, y, w, h);
+    };
+    const bob = frame === 1 ? 2 : 0;
 
-  // Pre-bake integer-sized Offscreen Sprite Cache: 2 animation frames × (right/left) × (normal/flash)
-  const SPRITE_SIZES = {
-    player: 3, wretch: 3, husk: 3, brute: 3, seraph: 3, charon: 4, minos: 4, cerberus: 4
-  };
+    if (key === 'player') {
+      // THE PILGRIM — Templar Knight with glowing golden halo, crimson cloak, silver visor helm & Holy Spear
+      // Radiant Halo
+      P(14, 2 + bob, 20, 4, '#ffe58f');
+      P(12, 4 + bob, 4, 4, '#d9a74a');
+      P(32, 4 + bob, 4, 4, '#d9a74a');
+      P(16, 6 + bob, 16, 2, '#b8832b');
+      // Flowing Crimson Cloak (behind)
+      P(8, 22 + bob, 32, 22, '#6b1219');
+      P(10, 22 + bob, 28, 20, '#a81c24');
+      P(6, 30 + bob, 6, 12, '#8b161d');
+      // Templar Silver Helmet
+      P(16, 10 + bob, 16, 14, '#141118');
+      P(18, 10 + bob, 12, 12, '#cbd5e1');
+      P(18, 12 + bob, 12, 4, '#f8fafc');
+      // Visor T-slit + Gold Cross on helm
+      P(23, 12 + bob, 2, 10, '#d9a74a');
+      P(19, 16 + bob, 10, 2, '#141118');
+      P(23, 16 + bob, 2, 6, '#141118');
+      // Armored Torso + Gold Cross Tabard
+      P(14, 24 + bob, 20, 18, '#1e1b26');
+      P(16, 24 + bob, 16, 16, '#332d40');
+      P(22, 26 + bob, 4, 12, '#f4c85b');
+      P(18, 30 + bob, 12, 4, '#f4c85b');
+      // Boots (2-frame stride)
+      P(16, 42, 6, frame ? 8 : 10, '#141118');
+      P(26, 42, 6, frame ? 10 : 8, '#141118');
+      P(17, 44, 4, 4, '#64748b');
+      P(27, 44, 4, 4, '#64748b');
+      // Holy Spear held in right hand
+      P(36, 10 + bob, 4, 34, '#d9a74a');
+      P(37, 12 + bob, 2, 30, '#fef08a');
+      P(34, 4 + bob, 8, 8, '#ffffff');
+      P(36, 0 + bob, 4, 6, '#fef08a');
+    } else if (key === 'wretch') {
+      // WRETCH — Winged Limbo Bat/Imp Fiend (unmistakable flapping silhouette)
+      const wy = frame ? 4 : 12;
+      // Left & Right Bat Wings
+      P(2, wy, 12, 10, '#3b2459');
+      P(4, wy + 2, 10, 6, '#6d479e');
+      P(0, wy - 2, 6, 4, '#241438');
+      P(26, wy, 12, 10, '#3b2459');
+      P(26, wy + 2, 10, 6, '#6d479e');
+      P(34, wy - 2, 6, 4, '#241438');
+      // Horns
+      P(13, 4 + bob, 4, 6, '#a78bfa');
+      P(23, 4 + bob, 4, 6, '#a78bfa');
+      // Imp Body & Head
+      P(12, 8 + bob, 16, 16, '#1a1126');
+      P(14, 10 + bob, 12, 12, '#4c2f73');
+      // Glowing Cyan Eyes & Fangs
+      P(15, 13 + bob, 4, 4, '#38bdf8');
+      P(21, 13 + bob, 4, 4, '#38bdf8');
+      P(16, 14 + bob, 2, 2, '#ffffff');
+      P(22, 14 + bob, 2, 2, '#ffffff');
+      P(16, 19 + bob, 2, 3, '#f8fafc');
+      P(22, 19 + bob, 2, 3, '#f8fafc');
+      // Claws
+      P(14, 24 + bob, 4, 6, '#241438');
+      P(22, 24 + bob, 4, 6, '#241438');
+    } else if (key === 'husk') {
+      // HUSK — Ivory Skeleton Sinner with skull, ribs, rust shroud & curved blade
+      // White Skull
+      P(12, 4 + bob, 16, 14, '#141118');
+      P(14, 6 + bob, 12, 10, '#f5efe6');
+      P(16, 16 + bob, 8, 4, '#d6cbb8');
+      // Eye sockets + glowing red pupils
+      P(15, 9 + bob, 4, 4, '#141118');
+      P(21, 9 + bob, 4, 4, '#141118');
+      P(16, 10 + bob, 2, 2, '#ef4444');
+      P(22, 10 + bob, 2, 2, '#ef4444');
+      // Teeth
+      P(16, 16 + bob, 2, 2, '#141118');
+      P(20, 16 + bob, 2, 2, '#141118');
+      // Tattered Rust Shroud + Exposed White Ribcage
+      P(10, 20 + bob, 20, 18, '#5c1f1a');
+      P(12, 20 + bob, 16, 16, '#872f26');
+      P(15, 22 + bob, 10, 2, '#efe6d5');
+      P(15, 26 + bob, 10, 2, '#efe6d5');
+      P(15, 30 + bob, 10, 2, '#efe6d5');
+      P(19, 20 + bob, 2, 14, '#efe6d5');
+      // Bony Legs
+      P(14, 38, 4, frame ? 8 : 10, '#d6cbb8');
+      P(22, 38, 4, frame ? 10 : 8, '#d6cbb8');
+      // Rusty Sword in right hand
+      P(31, 12 + bob, 4, 20, '#94a3b8');
+      P(33, 14 + bob, 2, 14, '#e2e8f0');
+      P(29, 30 + bob, 8, 3, '#b8832b');
+    } else if (key === 'brute') {
+      // INQUISITOR BRUTE — Giant Horned Iron Knight with Crimson Cross & Battle Axe
+      // Curved Iron Horns
+      P(8, 2 + bob, 6, 10, '#94a3b8');
+      P(12, 8 + bob, 6, 6, '#64748b');
+      P(36, 2 + bob, 6, 10, '#94a3b8');
+      P(32, 8 + bob, 6, 6, '#64748b');
+      // Heavy Iron Helm
+      P(16, 6 + bob, 18, 14, '#141118');
+      P(18, 8 + bob, 14, 10, '#3b3447');
+      P(19, 12 + bob, 4, 3, '#ef4444');
+      P(27, 12 + bob, 4, 3, '#ef4444');
+      // Massive Pauldrons & Plate Armor
+      P(6, 20 + bob, 38, 24, '#141118');
+      P(8, 22 + bob, 34, 20, '#2c2536');
+      P(8, 20 + bob, 10, 10, '#524863');
+      P(32, 20 + bob, 10, 10, '#524863');
+      // Glowing Gold-Crimson Inquisitor Cross on Chest
+      P(22, 24 + bob, 6, 16, '#d9a74a');
+      P(16, 29 + bob, 18, 6, '#d9a74a');
+      P(23, 25 + bob, 4, 14, '#dc2626');
+      P(17, 30 + bob, 16, 4, '#dc2626');
+      // Heavy Greaves
+      P(14, 44, 8, frame ? 10 : 12, '#1e1926');
+      P(28, 44, 8, frame ? 12 : 10, '#1e1926');
+      // Giant Battle Axe
+      P(44, 10 + bob, 4, 34, '#78350f');
+      P(42, 10 + bob, 12, 12, '#cbd5e1');
+      P(48, 12 + bob, 4, 8, '#ef4444');
+    } else if (key === 'seraph') {
+      // FALLEN SERAPH — Wide Golden-Scorched Angel Wings, Broken Halo, Burning Eyes
+      const wy = frame ? 4 : 12;
+      // Wide Feathered Wings (Left & Right)
+      P(2, wy, 18, 14, '#b8832b');
+      P(4, wy + 2, 14, 10, '#fde047');
+      P(0, wy + 10, 14, 10, '#991b1b');
+      P(36, wy, 18, 14, '#b8832b');
+      P(38, wy + 2, 14, 10, '#fde047');
+      P(42, wy + 10, 14, 10, '#991b1b');
+      // Broken Golden Halo
+      P(20, 2 + bob, 6, 3, '#fde047');
+      P(30, 2 + bob, 6, 3, '#fde047');
+      // Ivory Angel Head + Burning Red Eyes
+      P(21, 8 + bob, 14, 12, '#141118');
+      P(23, 10 + bob, 10, 8, '#f5efe6');
+      P(24, 13 + bob, 3, 3, '#ef4444');
+      P(29, 13 + bob, 3, 3, '#ef4444');
+      // Crimson-White Vestments
+      P(20, 20 + bob, 16, 22, '#7f1d1d');
+      P(22, 22 + bob, 12, 18, '#e2e8f0');
+      P(26, 22 + bob, 4, 18, '#dc2626');
+      P(22, 42 + bob, 12, 4, '#d9a74a');
+    } else if (key === 'charon') {
+      // BOSS 1: CHARON — Hooded Reaper Ferryman with Glowing Cyan Lantern & Giant Golden Scythe
+      // Flowing Reaper Robe
+      P(18, 28 + bob, 36, 48, '#141118');
+      P(22, 30 + bob, 28, 44, '#241e2e');
+      P(28, 32 + bob, 16, 40, '#362d45');
+      // Deep Pointed Hood
+      P(20, 6 + bob, 32, 24, '#141118');
+      P(24, 10 + bob, 24, 18, '#292233');
+      // Shadowed Face Void + Glowing Styx Cyan Eyes
+      P(26, 14 + bob, 20, 14, '#050408');
+      P(29, 18 + bob, 5, 4, '#22d3ee');
+      P(38, 18 + bob, 5, 4, '#22d3ee');
+      P(31, 19 + bob, 2, 2, '#ffffff');
+      P(40, 19 + bob, 2, 2, '#ffffff');
+      // Left Hand: Glowing Spectral Soul Lantern
+      P(6, 36 + bob, 12, 18, '#b8832b');
+      P(8, 39 + bob, 8, 12, '#22d3ee');
+      P(10, 41 + bob, 4, 8, '#ffffff');
+      // Right Hand: Giant Golden Ferryman Scythe / Oar
+      P(58, 10 + bob, 6, 68, '#b8832b');
+      P(60, 12 + bob, 2, 64, '#fde047');
+      P(42, 6 + bob, 28, 8, '#e2e8f0');
+      P(38, 10 + bob, 14, 6, '#94a3b8');
+      P(44, 8 + bob, 22, 3, '#ffffff');
+    } else if (key === 'minos') {
+      // BOSS 2: MINOS — Towering Marble Statue Judge with 5-Spire Gold Crown & Void Face
+      // Towering 5-Spire Gold Cathedral Crown
+      P(18, 2 + bob, 4, 14, '#fde047');
+      P(26, 0 + bob, 4, 16, '#fde047');
+      P(34, 0 + bob, 4, 16, '#ffffff');
+      P(42, 0 + bob, 4, 16, '#fde047');
+      P(50, 2 + bob, 4, 14, '#fde047');
+      P(18, 12 + bob, 36, 8, '#d9a74a');
+      // Marble Head + Hollow Black Void Face
+      P(20, 20 + bob, 32, 22, '#e7e0d2');
+      P(22, 22 + bob, 28, 18, '#f8f5ef');
+      P(26, 24 + bob, 20, 14, '#09070c');
+      // Sculpted Marble Shoulders & Torso + Gold Scales Emblem
+      P(10, 42 + bob, 52, 32, '#cfc4b2');
+      P(14, 44 + bob, 44, 28, '#ebe4d6');
+      P(12, 42 + bob, 12, 12, '#d9a74a');
+      P(48, 42 + bob, 12, 12, '#d9a74a');
+      P(33, 48 + bob, 6, 20, '#d9a74a');
+      P(24, 54 + bob, 24, 5, '#d9a74a');
+      // Marble Legs
+      P(20, 74, 12, frame ? 8 : 10, '#bfb29e');
+      P(40, 74, 12, frame ? 10 : 8, '#bfb29e');
+    } else if (key === 'cerberus') {
+      // BOSS 3: CERBERUS — Three-Headed Obsidian & Hellfire Hound (3 distinct fanged wolf heads!)
+      const drawHead = (hx, hy) => {
+        // Pointed Wolf Ears
+        P(hx + 2, hy - 8, 5, 8, '#1a1116');
+        P(hx + 17, hy - 8, 5, 8, '#1a1116');
+        P(hx + 3, hy - 6, 3, 5, '#991b1b');
+        P(hx + 18, hy - 6, 3, 5, '#991b1b');
+        // Head block
+        P(hx, hy, 24, 20, '#140c10');
+        P(hx + 2, hy + 2, 20, 16, '#3b151a');
+        // Blazing Hellfire Eyes
+        P(hx + 4, hy + 6, 5, 4, '#ef4444');
+        P(hx + 15, hy + 6, 5, 4, '#ef4444');
+        P(hx + 6, hy + 7, 2, 2, '#fef08a');
+        P(hx + 17, hy + 7, 2, 2, '#fef08a');
+        // Open Jaw with White Fangs
+        P(hx + 5, hy + 13, 14, 6, '#090507');
+        P(hx + 6, hy + 13, 3, 4, '#ffffff');
+        P(hx + 15, hy + 13, 3, 4, '#ffffff');
+        P(hx + 10, hy + 15, 4, 3, '#f97316');
+      };
+      // Massive Obsidian Hound Body + Molten Core
+      P(14, 30 + bob, 60, 30, '#140c10');
+      P(18, 34 + bob, 52, 22, '#2d1216');
+      P(28, 38 + bob, 32, 14, '#7f1d1d');
+      P(34, 41 + bob, 20, 8, '#f97316');
+      P(38, 43 + bob, 12, 4, '#fde047');
+      // 4 Clawed Legs
+      P(14, 58, 12, frame ? 12 : 15, '#1a1116');
+      P(30, 58, 10, frame ? 15 : 12, '#1a1116');
+      P(48, 58, 10, frame ? 12 : 15, '#1a1116');
+      P(62, 58, 12, frame ? 15 : 12, '#1a1116');
+      // THREE DISTINCT HEADS!
+      drawHead(4, 14 + bob);
+      drawHead(32, 10 + bob);
+      drawHead(60, 14 + bob);
+    }
+  }
+
+  // Pre-bake Offscreen Sprite Cache: 2 frames × (right/left) × (normal/flash)
   const SPRITE_CACHE = Object.create(null);
 
-  function bakeMatrix(mat, pxSize, flashWhite, flipX) {
-    const rows = mat.length;
-    const cols = mat[0].length;
+  function bakeProceduralSprite(key, frame, flashWhite, flipX) {
+    const dim = SPRITE_DIMS[key];
     const off = document.createElement('canvas');
-    off.width = cols * pxSize;
-    off.height = rows * pxSize;
+    off.width = dim.w;
+    off.height = dim.h;
     const octx = off.getContext('2d');
     octx.imageSmoothingEnabled = false;
-    for (let r = 0; r < rows; r++) {
-      const row = mat[r];
-      for (let c = 0; c < cols; c++) {
-        const ch = row[c];
-        if (ch === '.') continue;
-        octx.fillStyle = flashWhite ? '#ffffff' : (PALETTE[ch] || '#ff00ff');
-        const drawC = flipX ? (cols - 1 - c) : c;
-        octx.fillRect(drawC * pxSize, r * pxSize, pxSize, pxSize);
-      }
+    if (flipX) {
+      octx.translate(dim.w, 0);
+      octx.scale(-1, 1);
     }
+    renderPixelArt(octx, key, frame, flashWhite);
     return off;
   }
 
-  for (const key in SPRITE_SIZES) {
-    const sz = SPRITE_SIZES[key];
-    const frames = SPRITES[key];
-    const bakedFrames = frames.map(mat => ({
-      rNorm: bakeMatrix(mat, sz, false, false),
-      lNorm: bakeMatrix(mat, sz, false, true),
-      rFlash: bakeMatrix(mat, sz, true, false),
-      lFlash: bakeMatrix(mat, sz, true, true)
+  for (const key in SPRITE_DIMS) {
+    const bakedFrames = [0, 1].map(f => ({
+      rNorm: bakeProceduralSprite(key, f, false, false),
+      lNorm: bakeProceduralSprite(key, f, false, true),
+      rFlash: bakeProceduralSprite(key, f, true, false),
+      lFlash: bakeProceduralSprite(key, f, true, true)
     }));
     SPRITE_CACHE[key] = {
       frames: bakedFrames,
-      hw: Math.floor(bakedFrames[0].rNorm.width / 2),
-      hh: Math.floor(bakedFrames[0].rNorm.height / 2)
+      hw: Math.floor(SPRITE_DIMS[key].w / 2),
+      hh: Math.floor(SPRITE_DIMS[key].h / 2)
     };
   }
 
-  // Naive pixel renderer (used only when toggled to NAIVE v1 mode)
-  function drawSpriteNaive(spriteFrames, frameIdx, cx, cy, pixelSize, flashWhite, flipX) {
-    const sprite = spriteFrames[frameIdx];
-    const rows = sprite.length;
-    const cols = sprite[0].length;
-    const ox = Math.floor(cx - (cols * pixelSize) / 2);
-    const oy = Math.floor(cy - (rows * pixelSize) / 2);
-    for (let r = 0; r < rows; r++) {
-      const row = sprite[r];
-      for (let c = 0; c < cols; c++) {
-        const ch = row[c];
-        if (ch === '.') continue;
-        ctx.fillStyle = flashWhite ? '#ffffff' : (PALETTE[ch] || '#ff00ff');
-        const dc = flipX ? (cols - 1 - c) : c;
-        ctx.fillRect(ox + dc * pixelSize, oy + r * pixelSize, pixelSize, pixelSize);
-      }
+  // Naive pixel renderer (draws procedural pixel rects directly to screen each frame in NAIVE v1 mode)
+  function drawSpriteNaive(key, frameIdx, cx, cy, flashWhite, flipX) {
+    const dim = SPRITE_DIMS[key];
+    ctx.save();
+    ctx.translate(Math.floor(cx - dim.w / 2), Math.floor(cy - dim.h / 2));
+    if (flipX) {
+      ctx.translate(dim.w, 0);
+      ctx.scale(-1, 1);
     }
+    renderPixelArt(ctx, key, frameIdx, flashWhite);
+    ctx.restore();
   }
 
   // =========================================================================
@@ -1258,12 +1154,12 @@
     { id: 'litany_nails',   branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.20; } },
     { id: 'split_spear',    branch: 'PENANCE',   max: 4, apply: p => { p.projectiles += 1; } },
     { id: 'piercing_faith', branch: 'PENANCE',   max: 4, apply: p => { p.pierce += 1; } },
-    { id: 'blood_fuel',     branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; } },
+    { id: 'blood_fuel',     branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 1.2; } },
     { id: 'sacred_halo',    branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
     { id: 'searing_bolt',   branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.25); } },
     { id: 'swift_steps',    branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.15; } },
     { id: 'relic_magnet',   branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.45; } },
-    { id: 'vessel_light',   branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 25); } }
+    { id: 'vessel_light',   branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hpRegen += 0.5; p.hp = Math.min(p.maxHp, p.hp + 25); } }
   ];
 
   // Meta Reliquary (localStorage)
@@ -1602,13 +1498,15 @@
 
   function startRun() {
     const baseHp = 100 + (meta.ranks.vitality || 0) * 12;
+    const baseRegen = 0.8 + (meta.ranks.vitality || 0) * 0.3;
     const baseDmg = Math.round(22 * (1 + (meta.ranks.might || 0) * 0.10));
     const baseCrit = 0.08 + (meta.ranks.fortune || 0) * 0.04;
     const baseSpeed = 205 * (1 + (meta.ranks.stride || 0) * 0.06);
 
     player = {
-      x: 0, y: 0, r: 15,
+      x: 0, y: 0, r: 16,
       hp: baseHp, maxHp: baseHp,
+      hpRegen: baseRegen, regenPopupAccum: 0,
       speed: baseSpeed, damage: baseDmg,
       fireRate: 2.3, fireCooldown: 0,
       projectiles: 1, pierce: 0,
@@ -1932,10 +1830,14 @@
 
     if (player.bloodFuelLevel > 0) {
       player.bloodKillCounter++;
-      const needed = Math.max(4, 14 - player.bloodFuelLevel * 2);
+      const needed = Math.max(4, 12 - player.bloodFuelLevel * 2);
       if (player.bloodKillCounter >= needed) {
         player.bloodKillCounter = 0;
-        player.hp = Math.min(player.maxHp, player.hp + 3 + player.bloodFuelLevel);
+        const healAmt = 4 + player.bloodFuelLevel;
+        if (player.hp < player.maxHp) {
+          player.hp = Math.min(player.maxHp, player.hp + healAmt);
+          spawnFloatText(player.x, player.y - 28, `+${healAmt}`, '#4ade80', true);
+        }
       }
     }
 
@@ -2153,6 +2055,18 @@
       player.y += my * inv * player.speed * dt;
     }
     if (player.invuln > 0) player.invuln -= dt;
+
+    // Base + upgraded passive HP regeneration
+    if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0) {
+      const gained = Math.min(player.maxHp - player.hp, player.hpRegen * dt);
+      player.hp += gained;
+      player.regenPopupAccum += gained;
+      if (player.regenPopupAccum >= 2) {
+        const shown = Math.floor(player.regenPopupAccum);
+        player.regenPopupAccum -= shown;
+        spawnFloatText(player.x + (Math.random() - 0.5) * 16, player.y - 26, `+${shown}`, '#4ade80', false);
+      }
+    }
 
     // Continuous enemy waves
     spawnTimer -= dt;
@@ -2451,7 +2365,7 @@
     const t = T();
     elXpFill.style.width = Math.min(100, (player.xp / player.xpToNext) * 100) + '%';
     elHpFill.style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
-    elHpText.textContent = `${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp}`;
+    elHpText.textContent = `${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp}  (+${player.hpRegen.toFixed(1)}/s)`;
     elLvlText.textContent = `${t.lvl} ${player.level}`;
     elKillsText.textContent = `${t.kills} ${kills}`;
     elSoulsRunText.textContent = `${t.souls} ${soulsEarned}`;
@@ -2625,7 +2539,7 @@
         const sy = e.y - camY;
         if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
         const fIdx = ((animClock + e.animSeed) | 0) & 1;
-        drawSpriteNaive(SPRITES[e.sprite], fIdx, sx, sy, e.px, e.hitFlash > 0, e.facingLeft);
+        drawSpriteNaive(e.sprite, fIdx, sx, sy, e.hitFlash > 0, e.facingLeft);
         if (e.isBoss) {
           ctx.strokeStyle = 'rgba(217, 167, 74, 0.55)';
           ctx.lineWidth = 2;
