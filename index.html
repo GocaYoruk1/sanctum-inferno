@@ -635,9 +635,10 @@
         litany_nails:   { name: 'Litany of Nails', desc: '+20% Fire Rate.' },
         split_spear:    { name: 'Split Spear',     desc: '+1 Extra Holy Spear per volley.' },
         piercing_faith: { name: 'Piercing Faith',  desc: 'Spears pierce +1 additional sinner.' },
-        blood_fuel:     { name: 'Blood is Fuel',   desc: '+1.2 HP/s Regen & heal +5 HP every few kills.' },
-        sacred_halo:    { name: 'Sacred Halo',     desc: 'Summons orbiting holy blades that sear nearby foes.' },
-        searing_bolt:   { name: 'Searing Bolt',    desc: '+25% Base Spear Damage.' },
+        blood_fuel:     { name: 'Blood is Fuel',     desc: '+1.2 HP/s Regen & heal +5 HP every few kills.' },
+        sacred_halo:    { name: 'Censer Flail',      desc: 'Swings flaming chained censers around you, burning & knocking foes back.' },
+        flagellant_whip:{ name: 'Flagellant’s Whip', desc: 'Cracks a wide crimson lash ahead (both sides at Lv.2+) with heavy knockback.' },
+        searing_bolt:   { name: 'Searing Bolt',      desc: '+25% Base Weapon Damage.' },
         swift_steps:    { name: 'Swift Steps',     desc: '+15% Movement Speed.' },
         relic_magnet:   { name: 'Relic Magnet',    desc: '+45% XP Gem Pickup Radius.' },
         vessel_light:   { name: 'Vessel of Light', desc: '+25 Max Vitality, +0.5 HP/s Regen & heal 25.' }
@@ -703,9 +704,10 @@
         litany_nails:   { name: 'Çivi Ayini',      desc: '+%20 Ateş Hızı.' },
         split_spear:    { name: 'Çifte Mızrak',    desc: 'Her atışta +1 ekstra Kutsal Mızrak.' },
         piercing_faith: { name: 'Delici İnanç',    desc: 'Mızraklar +1 fazla günahkârı delip geçer.' },
-        blood_fuel:     { name: 'Kan Yakıttır',    desc: '+1.2 Can/sn yenileme ve her birkaç öldürmede +5 can.' },
-        sacred_halo:    { name: 'Kutsal Hale',     desc: 'Etrafında dönen kutsal bıçaklar yakındakileri yakar.' },
-        searing_bolt:   { name: 'Yakıcı Mızrak',   desc: '+%25 Taban Mızrak Hasarı.' },
+        blood_fuel:     { name: 'Kan Yakıttır',       desc: '+1.2 Can/sn yenileme ve her birkaç öldürmede +5 can.' },
+        sacred_halo:    { name: 'Alevli Buhurdanlık', desc: 'Zincirle etrafında savrulan alevli buhurdanlık düşmanları yakıp geri iter.' },
+        flagellant_whip:{ name: 'Tövbe Kırbacı',      desc: 'Önünde (2. svy iki yönde) kızıl yay çizerek şaklar, sürüyü biçip geri iter.' },
+        searing_bolt:   { name: 'Yakıcı İman',        desc: '+%25 Taban Silah Hasarı.' },
         swift_steps:    { name: 'Çevik Adımlar',   desc: '+%15 Hareket Hızı.' },
         relic_magnet:   { name: 'Kutsal Mıknatıs', desc: '+%45 XP Taşı Çekim Menzili.' },
         vessel_light:   { name: 'Işık Kadehi',     desc: '+25 Maksimum Can, +0.5 Can/sn yenileme ve 25 iyileşme.' }
@@ -1137,9 +1139,9 @@
   };
 
   const BOSS_SCHEDULE = [
-    { time: 45,  id: 'charon',   sprite: 'charon',   px: 4, r: 34, hp: 850,  speed: 62, dmg: 24, souls: 45 },
-    { time: 90,  id: 'minos',    sprite: 'minos',    px: 4, r: 36, hp: 1500, speed: 76, dmg: 28, souls: 75 },
-    { time: 135, id: 'cerberus', sprite: 'cerberus', px: 4, r: 38, hp: 2400, speed: 68, dmg: 32, souls: 120 }
+    { id: 'charon',   sprite: 'charon',   px: 4, r: 34, hp: 480,  speed: 62, dmg: 22, souls: 45 },
+    { id: 'minos',    sprite: 'minos',    px: 4, r: 36, hp: 950,  speed: 74, dmg: 26, souls: 75 },
+    { id: 'cerberus', sprite: 'cerberus', px: 4, r: 38, hp: 1550, speed: 66, dmg: 30, souls: 120 }
   ];
 
   const BRANCH_COLORS = {
@@ -1150,18 +1152,19 @@
   };
 
   const PERKS = [
-    { id: 'fated_strike',   branch: 'JUDGEMENT', max: 5, apply: p => { p.critChance += 0.12; } },
-    { id: 'divine_verdict', branch: 'JUDGEMENT', max: 5, apply: p => { p.critMult += 0.5; } },
-    { id: 'smite',          branch: 'JUDGEMENT', max: 4, apply: p => { p.smiteLevel += 1; } },
-    { id: 'litany_nails',   branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.20; } },
-    { id: 'split_spear',    branch: 'PENANCE',   max: 4, apply: p => { p.projectiles += 1; } },
-    { id: 'piercing_faith', branch: 'PENANCE',   max: 4, apply: p => { p.pierce += 1; } },
-    { id: 'blood_fuel',     branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 1.2; } },
-    { id: 'sacred_halo',    branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
-    { id: 'searing_bolt',   branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.25); } },
-    { id: 'swift_steps',    branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.15; } },
-    { id: 'relic_magnet',   branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.45; } },
-    { id: 'vessel_light',   branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hpRegen += 0.5; p.hp = Math.min(p.maxHp, p.hp + 25); } }
+    { id: 'fated_strike',    branch: 'JUDGEMENT', max: 5, apply: p => { p.critChance += 0.12; } },
+    { id: 'divine_verdict',  branch: 'JUDGEMENT', max: 5, apply: p => { p.critMult += 0.5; } },
+    { id: 'smite',           branch: 'JUDGEMENT', max: 4, apply: p => { p.smiteLevel += 1; } },
+    { id: 'litany_nails',    branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.20; } },
+    { id: 'split_spear',     branch: 'PENANCE',   max: 4, apply: p => { p.projectiles += 1; } },
+    { id: 'piercing_faith',  branch: 'PENANCE',   max: 4, apply: p => { p.pierce += 1; } },
+    { id: 'blood_fuel',      branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 1.2; } },
+    { id: 'sacred_halo',     branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
+    { id: 'flagellant_whip', branch: 'WRATH',     max: 4, apply: p => { p.whipLevel += 1; } },
+    { id: 'searing_bolt',    branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.25); } },
+    { id: 'swift_steps',     branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.15; } },
+    { id: 'relic_magnet',    branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.45; } },
+    { id: 'vessel_light',    branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hpRegen += 0.5; p.hp = Math.min(p.maxHp, p.hp + 25); } }
   ];
 
   // Meta Reliquary (localStorage)
@@ -1223,8 +1226,9 @@
   const enemyPool = new ObjectPool(() => ({
     uid: 0, type: 'wretch', isBoss: false, sprite: 'wretch', px: 3,
     x: 0, y: 0, r: 12, hp: 10, maxHp: 10, speed: 80, dmg: 10, xp: 2, souls: 1,
-    hitFlash: 0, haloCd: 0, alive: false, queryStamp: 0, facingLeft: false, animSeed: 0,
-    abilityTimer: 0, dashVx: 0, dashVy: 0, dashTime: 0, chargeTime: 0, chargeAngle: 0
+    kx: 0, ky: 0, hitFlash: 0, hitSquash: 0, haloCd: 0, alive: false, queryStamp: 0,
+    facingLeft: false, animSeed: 0,
+    abilityTimer: 0, dashVx: 0, dashVy: 0, dashTime: 0, chargeTime: 0, chargeAngle: 0, afterimageCd: 0
   }), 2500);
 
   const projPool = new ObjectPool(() => ({
@@ -1242,7 +1246,7 @@
 
   const particlePool = new ObjectPool(() => ({
     x: 0, y: 0, vx: 0, vy: 0, life: 0, size: 3, color: '#dc2626'
-  }), 400);
+  }), 450);
 
   const floatTextPool = new ObjectPool(() => ({
     x: 0, y: 0, vy: -38, text: '', color: '#fff', big: false, life: 0
@@ -1251,6 +1255,29 @@
   const telegraphPool = new ObjectPool(() => ({
     kind: 'smite', x: 0, y: 0, r: 50, angle: 0, len: 0, life: 0, maxLife: 0.2, dmg: 0
   }), 40);
+
+  // Breakable Gothic Candelabras, Chalices (+25 HP), and VFX Slashes/Rings/Afterimages
+  const candlePool = new ObjectPool(() => ({
+    x: 0, y: 0, r: 16, hp: 1, alive: false, flicker: 0
+  }), 24);
+
+  const chalicePool = new ObjectPool(() => ({
+    x: 0, y: 0, heal: 25, alive: false, bobSeed: 0
+  }), 20);
+
+  const vfxPool = new ObjectPool(() => ({
+    kind: 'whip', x: 0, y: 0, r: 90, dir: 1, life: 0, maxLife: 0.22, sprite: 'minos', facingLeft: false
+  }), 80);
+
+  // Fixed screen-space ambient ash/ember particles (zero alloc)
+  const AMBIENT_EMBERS = Array.from({ length: 28 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.018,
+    vy: -0.015 - Math.random() * 0.032,
+    size: 2 + (Math.random() * 2 | 0),
+    phase: Math.random() * 6.28
+  }));
 
   // =========================================================================
   // 7. SPATIAL HASH GRID (UNIFORM GRID WITH MULTI-CELL BOSS SUPPORT)
@@ -1337,6 +1364,7 @@
   let currentCircleIdx = 0;
   let nextBossIdx = 0;
   let bossCycle = 0;
+  let bossCooldown = 60; // Pauses while a boss is alive so bosses never stack
   let screenShake = 0;
   let pendingLevelUps = 0;
   let bannerTimer = 0;
@@ -1515,9 +1543,12 @@
       critChance: baseCrit, critMult: 2.0,
       smiteLevel: 0, bloodFuelLevel: 0, bloodKillCounter: 0,
       haloLevel: 0, haloAngle: 0,
-      pickupRadius: 86,
-      level: 1, xp: 0, xpToNext: 18,
+      whipLevel: 0, whipCooldown: 0,
+      pickupRadius: 92,
+      level: 1, xp: 0, xpToNext: 14,
       invuln: 0, facingLeft: false,
+      aimAngle: 0, spearThrust: 0, muzzleFlash: 0,
+      walkPhase: 0, isMoving: false,
       perks: Object.create(null)
     };
 
@@ -1528,6 +1559,9 @@
     particlePool.clear();
     floatTextPool.clear();
     telegraphPool.clear();
+    candlePool.clear();
+    chalicePool.clear();
+    vfxPool.clear();
     spatialGrid.clear();
 
     elapsed = 0;
@@ -1537,8 +1571,12 @@
     currentCircleIdx = 0;
     nextBossIdx = 0;
     bossCycle = 0;
+    bossCooldown = 60;
     screenShake = 0;
     pendingLevelUps = 0;
+
+    // Seed initial gothic candelabras around the arena
+    for (let i = 0; i < 8; i++) spawnCandleAroundPlayer(180, 560);
 
     elStart.style.display = 'none';
     elLevelUp.style.display = 'none';
@@ -1610,6 +1648,9 @@
     e.xp = def.xp;
     e.souls = def.souls;
     e.hitFlash = 0;
+    e.hitSquash = 0;
+    e.kx = 0;
+    e.ky = 0;
     e.haloCd = 0;
     e.alive = true;
     e.queryStamp = 0;
@@ -1640,6 +1681,10 @@
     b.xp = 35;
     b.souls = template.souls;
     b.hitFlash = 0;
+    b.hitSquash = 0;
+    b.kx = 0;
+    b.ky = 0;
+    b.afterimageCd = 0;
     b.haloCd = 0;
     b.alive = true;
     b.queryStamp = 0;
@@ -1787,10 +1832,63 @@
     t.dmg = dmg;
   }
 
-  function damageEnemy(enemy, rawDmg, isCrit) {
+  function spawnVfx(kind, x, y, r, dir, life, sprite, facingLeft) {
+    const v = vfxPool.acquire();
+    v.kind = kind;
+    v.x = x;
+    v.y = y;
+    v.r = r;
+    v.dir = dir;
+    v.life = life;
+    v.maxLife = life;
+    v.sprite = sprite || 'minos';
+    v.facingLeft = !!facingLeft;
+  }
+
+  function spawnCandleAroundPlayer(minD, maxD) {
+    const a = Math.random() * Math.PI * 2;
+    const d = minD + Math.random() * (maxD - minD);
+    const c = candlePool.acquire();
+    c.x = player.x + Math.cos(a) * d;
+    c.y = player.y + Math.sin(a) * d;
+    c.r = 16;
+    c.hp = 1;
+    c.alive = true;
+    c.flicker = Math.random() * 10;
+  }
+
+  function breakCandle(c) {
+    if (!c.alive) return;
+    c.alive = false;
+    spawnParticles(c.x, c.y - 10, '#f97316', 10);
+    spawnParticles(c.x, c.y - 6, '#fde047', 6);
+    spawnVfx('deathring', c.x, c.y, 26, 1, 0.22);
+    AudioEngine.hit();
+    // 55% chance to drop a Sacred Chalice (+25 HP), otherwise big XP & Souls
+    if (Math.random() < 0.55) {
+      const ch = chalicePool.acquire();
+      ch.x = c.x;
+      ch.y = c.y;
+      ch.heal = 25;
+      ch.alive = true;
+      ch.bobSeed = Math.random() * 6.28;
+    } else {
+      spawnGem(c.x - 8, c.y, 8, true);
+      spawnGem(c.x + 8, c.y, 8, true);
+      soulsEarned += 5;
+    }
+  }
+
+  function damageEnemy(enemy, rawDmg, isCrit, kbX, kbY) {
     if (!enemy.alive) return;
     enemy.hp -= rawDmg;
     enemy.hitFlash = 0.08;
+    enemy.hitSquash = 0.1;
+    if (kbX || kbY) {
+      const resist = enemy.isBoss ? 0.12 : (enemy.type === 'brute' ? 0.35 : 1.0);
+      enemy.kx += (kbX || 0) * resist;
+      enemy.ky += (kbY || 0) * resist;
+    }
     spawnFloatText(
       enemy.x + (Math.random() - 0.5) * 14,
       enemy.y - enemy.r,
@@ -1843,11 +1941,15 @@
       }
     }
 
-    spawnParticles(enemy.x, enemy.y, enemy.isBoss ? '#facc15' : '#dc2626', enemy.isBoss ? 22 : 4);
+    spawnParticles(enemy.x, enemy.y, enemy.isBoss ? '#facc15' : '#dc2626', enemy.isBoss ? 26 : 6);
+    if (vfxPool.active.length < 60) {
+      spawnVfx('deathring', enemy.x, enemy.y, enemy.isBoss ? 68 : enemy.r + 12, 1, enemy.isBoss ? 0.4 : 0.18);
+    }
 
     if (enemy.isBoss) {
       AudioEngine.bossKill();
       screenShake = 14;
+      bossCooldown = 50; // Next boss arrives 50s AFTER this boss is slain
       for (let i = 0; i < 14; i++) {
         const a = (Math.PI * 2 * i) / 14;
         spawnGem(enemy.x + Math.cos(a) * 28, enemy.y + Math.sin(a) * 28, 6, true);
@@ -1860,6 +1962,47 @@
     } else {
       spawnGem(enemy.x, enemy.y, enemy.xp, enemy.xp >= 7);
     }
+  }
+
+  function fireFlagellantWhip() {
+    const lv = player.whipLevel;
+    const reach = 128 + lv * 22;
+    const dmg = Math.round(player.damage * (1.25 + lv * 0.25));
+    const dirs = lv >= 2 ? [player.facingLeft ? -1 : 1, player.facingLeft ? 1 : -1] : [player.facingLeft ? -1 : 1];
+
+    for (let dIdx = 0; dIdx < dirs.length; dIdx++) {
+      const dir = dirs[dIdx];
+      const cx = player.x + dir * (reach * 0.52);
+      const cy = player.y - 2;
+      spawnVfx('whip', player.x, player.y, reach, dir, 0.24);
+
+      const list = useOptimized
+        ? spatialGrid.queryRadius(cx, cy, reach * 0.65, queryBuffer)
+        : enemyPool.active;
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i];
+        if (!e.alive) continue;
+        const dx = (e.x - player.x) * dir;
+        const dy = Math.abs(e.y - player.y);
+        if (dx >= -14 && dx <= reach + e.r && dy <= 42 + e.r) {
+          pairChecksThisFrame++;
+          const isCrit = Math.random() < player.critChance;
+          const finalDmg = isCrit ? Math.round(dmg * player.critMult) : dmg;
+          damageEnemy(e, finalDmg, isCrit, dir * 240, (e.y - player.y) * 1.4);
+        }
+      }
+
+      // Whip can also smash candelabras
+      const candles = candlePool.active;
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        if (!c.alive) continue;
+        const dx = (c.x - player.x) * dir;
+        const dy = Math.abs(c.y - player.y);
+        if (dx >= -14 && dx <= reach + c.r && dy <= 44 + c.r) breakCandle(c);
+      }
+    }
+    AudioEngine.crit();
   }
 
   function fireAutoWeapon() {
@@ -1910,14 +2053,18 @@
     if (!nearest) return;
 
     const baseAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+    player.aimAngle = baseAngle;
+    player.spearThrust = 1.0;
+    player.muzzleFlash = 0.09;
+
     const count = player.projectiles;
     const spread = 0.14;
     for (let i = 0; i < count; i++) {
       const offset = (i - (count - 1) / 2) * spread;
       const a = baseAngle + offset;
       const p = projPool.acquire();
-      p.x = player.x;
-      p.y = player.y;
+      p.x = player.x + Math.cos(a) * 18;
+      p.y = player.y + Math.sin(a) * 18;
       p.vx = Math.cos(a) * 560;
       p.vy = Math.sin(a) * 560;
       p.angle = a;
@@ -1959,6 +2106,11 @@
         b.dashTime -= dt;
         b.x += b.dashVx * dt;
         b.y += b.dashVy * dt;
+        b.afterimageCd -= dt;
+        if (b.afterimageCd <= 0) {
+          b.afterimageCd = 0.06;
+          spawnVfx('afterimage', b.x, b.y, b.r, 1, 0.25, 'minos', b.facingLeft);
+        }
         return true;
       }
       if (b.chargeTime > 0) {
@@ -2031,19 +2183,27 @@
       }
     }
 
-    // Boss schedule
-    const targetBoss = BOSS_SCHEDULE[nextBossIdx];
-    const targetTime = targetBoss.time + bossCycle * 135;
-    if (elapsed >= targetTime) {
-      spawnBoss(targetBoss, 1 + bossCycle * 0.75);
-      nextBossIdx++;
-      if (nextBossIdx >= BOSS_SCHEDULE.length) {
-        nextBossIdx = 0;
-        bossCycle++;
+    // Boss schedule — pauses while any boss is alive so bosses NEVER stack!
+    const enemies = enemyPool.active;
+    let bossAliveNow = false;
+    for (let i = 0; i < enemies.length; i++) {
+      if (enemies[i].isBoss && enemies[i].alive) { bossAliveNow = true; break; }
+    }
+    if (!bossAliveNow) {
+      bossCooldown -= dt;
+      if (bossCooldown <= 0) {
+        const targetBoss = BOSS_SCHEDULE[nextBossIdx];
+        spawnBoss(targetBoss, 1 + bossCycle * 0.65);
+        nextBossIdx++;
+        if (nextBossIdx >= BOSS_SCHEDULE.length) {
+          nextBossIdx = 0;
+          bossCycle++;
+        }
+        bossCooldown = 50;
       }
     }
 
-    // Player movement
+    // Player movement & animation timers
     let mx = 0, my = 0;
     if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) my += 1;
@@ -2051,12 +2211,28 @@
     if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
     if (mx < 0) player.facingLeft = true;
     else if (mx > 0) player.facingLeft = false;
-    if (mx !== 0 || my !== 0) {
+    player.isMoving = (mx !== 0 || my !== 0);
+    if (player.isMoving) {
       const inv = 1 / Math.hypot(mx, my);
       player.x += mx * inv * player.speed * dt;
       player.y += my * inv * player.speed * dt;
+      player.walkPhase += dt * 13;
     }
     if (player.invuln > 0) player.invuln -= dt;
+    if (player.spearThrust > 0) player.spearThrust = Math.max(0, player.spearThrust - dt * 7.5);
+    if (player.muzzleFlash > 0) player.muzzleFlash = Math.max(0, player.muzzleFlash - dt);
+
+    // Maintain breakable gothic candelabras around player
+    const candles = candlePool.active;
+    for (let i = candles.length - 1; i >= 0; i--) {
+      const c = candles[i];
+      if (!c.alive || Math.hypot(c.x - player.x, c.y - player.y) > 950) {
+        candlePool.releaseAt(i);
+      }
+    }
+    while (candlePool.active.length < 10) {
+      spawnCandleAroundPlayer(320, 780);
+    }
 
     // Base + upgraded passive HP regeneration
     if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0) {
@@ -2079,13 +2255,22 @@
       spawnTimer += 1 / rate;
     }
 
-    // Move enemies + boss abilities
-    const enemies = enemyPool.active;
+    // Move enemies + boss abilities + knockback decay
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.alive) continue;
       if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.hitSquash > 0) e.hitSquash = Math.max(0, e.hitSquash - dt);
       if (e.haloCd > 0) e.haloCd -= dt;
+      if (e.kx !== 0 || e.ky !== 0) {
+        e.x += e.kx * dt;
+        e.y += e.ky * dt;
+        const damp = Math.max(0, 1 - dt * 11);
+        e.kx *= damp;
+        e.ky *= damp;
+        if (Math.abs(e.kx) < 2) e.kx = 0;
+        if (Math.abs(e.ky) < 2) e.ky = 0;
+      }
       if (e.isBoss && updateBossAbility(e, dt)) continue;
       const dx = player.x - e.x;
       const dy = player.y - e.y;
@@ -2158,19 +2343,28 @@
       }
     }
 
-    // Auto-weapon fire
+    // Auto-weapon fire (Spear of Longinus)
     player.fireCooldown -= dt;
     if (player.fireCooldown <= 0) {
       fireAutoWeapon();
       player.fireCooldown += 1 / player.fireRate;
     }
 
-    // Sacred Halo
+    // Flagellant's Whip (Tövbe Kırbacı)
+    if (player.whipLevel > 0) {
+      player.whipCooldown -= dt;
+      if (player.whipCooldown <= 0) {
+        fireFlagellantWhip();
+        player.whipCooldown = Math.max(0.75, 1.75 - player.whipLevel * 0.22);
+      }
+    }
+
+    // Censer Flail (Alevli Buhurdanlık — chained flaming censers with knockback)
     if (player.haloLevel > 0) {
-      player.haloAngle += dt * (2.6 + player.haloLevel * 0.35);
+      player.haloAngle += dt * (2.8 + player.haloLevel * 0.35);
       const orbs = 1 + player.haloLevel;
-      const orbitR = 68 + player.haloLevel * 8;
-      const haloDmg = Math.round(player.damage * 0.55);
+      const orbitR = 72 + player.haloLevel * 8;
+      const haloDmg = Math.round(player.damage * 0.65);
       for (let o = 0; o < orbs; o++) {
         const a = player.haloAngle + (Math.PI * 2 * o) / orbs;
         const ox = player.x + Math.cos(a) * orbitR;
@@ -2184,11 +2378,22 @@
           pairChecksThisFrame++;
           const dx = e.x - ox;
           const dy = e.y - oy;
-          const rr = e.r + 10;
+          const rr = e.r + 13;
           if (dx * dx + dy * dy <= rr * rr && e.haloCd <= 0) {
-            e.haloCd = 0.35;
-            damageEnemy(e, haloDmg, false);
+            e.haloCd = 0.32;
+            const pdx = e.x - player.x;
+            const pdy = e.y - player.y;
+            const pd = Math.hypot(pdx, pdy) || 1;
+            damageEnemy(e, haloDmg, false, (pdx / pd) * 185, (pdy / pd) * 185);
           }
+        }
+        // Censer can smash candelabras
+        for (let i = 0; i < candles.length; i++) {
+          const c = candles[i];
+          if (!c.alive) continue;
+          const dx = c.x - ox;
+          const dy = c.y - oy;
+          if (dx * dx + dy * dy <= (c.r + 12) * (c.r + 12)) breakCandle(c);
         }
       }
     }
@@ -2248,13 +2453,28 @@
           projRecordHit(p, e.uid);
           const isCrit = Math.random() < player.critChance;
           const dmg = isCrit ? Math.round(player.damage * player.critMult) : player.damage;
-          damageEnemy(e, dmg, isCrit);
+          damageEnemy(e, dmg, isCrit, Math.cos(p.angle) * 145, Math.sin(p.angle) * 145);
           if (isCrit) AudioEngine.crit();
           else AudioEngine.hit();
           if (p.pierceLeft > 0) {
             p.pierceLeft--;
           } else {
             p.alive = false;
+            break;
+          }
+        }
+      }
+
+      // Projectiles can smash candelabras
+      if (p.alive) {
+        for (let cIdx = 0; cIdx < candles.length; cIdx++) {
+          const c = candles[cIdx];
+          if (!c.alive) continue;
+          const dx = c.x - p.x;
+          const dy = c.y - p.y;
+          const rr = c.r + p.r;
+          if (dx * dx + dy * dy <= rr * rr) {
+            breakCandle(c);
             break;
           }
         }
@@ -2327,11 +2547,37 @@
         if (player.xp >= player.xpToNext) {
           player.xp -= player.xpToNext;
           player.level++;
-          player.xpToNext = Math.round(player.xpToNext * 1.28 + 8);
+          player.xpToNext = Math.round(player.xpToNext * 1.24 + 6);
           if (state === 'PLAYING') openLevelUp('normal');
           else pendingLevelUps++;
         }
       }
+    }
+
+    // Sacred Chalice (+25 HP) pickup
+    const chalices = chalicePool.active;
+    for (let i = 0; i < chalices.length; i++) {
+      const ch = chalices[i];
+      if (!ch.alive) continue;
+      const dx = player.x - ch.x;
+      const dy = player.y - ch.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 34 * 34) {
+        ch.alive = false;
+        player.hp = Math.min(player.maxHp, player.hp + ch.heal);
+        spawnFloatText(player.x, player.y - 30, `+${ch.heal} HP`, '#4ade80', true);
+        spawnParticles(player.x, player.y, '#4ade80', 10);
+        AudioEngine.levelUp();
+      }
+    }
+
+    // VFX timers & ambient embers
+    const vfxs = vfxPool.active;
+    for (let i = 0; i < vfxs.length; i++) vfxs[i].life -= dt;
+    for (let i = 0; i < AMBIENT_EMBERS.length; i++) {
+      const em = AMBIENT_EMBERS[i];
+      em.x = (em.x + em.vx * dt + 1) % 1;
+      em.y = (em.y + em.vy * dt + 1) % 1;
     }
 
     // Particles & floating texts
@@ -2354,6 +2600,8 @@
     for (let i = projs.length - 1; i >= 0; i--) if (!projs[i].alive) projPool.releaseAt(i);
     for (let i = eProjs.length - 1; i >= 0; i--) if (!eProjs[i].alive) enemyProjPool.releaseAt(i);
     for (let i = gems.length - 1; i >= 0; i--) if (!gems[i].alive) gemPool.releaseAt(i);
+    for (let i = chalices.length - 1; i >= 0; i--) if (!chalices[i].alive) chalicePool.releaseAt(i);
+    for (let i = vfxs.length - 1; i >= 0; i--) if (vfxs[i].life <= 0) vfxPool.releaseAt(i);
     for (let i = pts.length - 1; i >= 0; i--) if (pts[i].life <= 0) particlePool.releaseAt(i);
     for (let i = fts.length - 1; i >= 0; i--) if (fts[i].life <= 0) floatTextPool.releaseAt(i);
     for (let i = teles.length - 1; i >= 0; i--) if (teles[i].life <= 0) telegraphPool.releaseAt(i);
@@ -2484,12 +2732,78 @@
       }
     }
 
-    // XP Gems
+    // Breakable Gothic Candelabras with warm flickering glow!
+    const candles = candlePool.active;
+    for (let i = 0; i < candles.length; i++) {
+      const c = candles[i];
+      if (!c.alive) continue;
+      const sx = (c.x - camX) | 0;
+      const sy = (c.y - camY) | 0;
+      if (sx < -120 || sx > W + 120 || sy < -120 || sy > H + 120) continue;
+      const flick = Math.sin(elapsed * 11 + c.flicker) * 0.14 + 1;
+      // Warm torchlight glow
+      const glowR = 78 * flick;
+      const gRad = ctx.createRadialGradient(sx, sy - 14, 4, sx, sy - 14, glowR);
+      gRad.addColorStop(0, 'rgba(251, 146, 60, 0.30)');
+      gRad.addColorStop(0.45, 'rgba(234, 88, 12, 0.12)');
+      gRad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = gRad;
+      ctx.fillRect(sx - glowR, sy - 14 - glowR, glowR * 2, glowR * 2);
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(sx - 10, sy + 8, 20, 5);
+      // Wrought-iron candelabra pixel sprite
+      ctx.fillStyle = '#18141c';
+      ctx.fillRect(sx - 8, sy + 6, 16, 4);
+      ctx.fillRect(sx - 2, sy - 12, 4, 20);
+      ctx.fillRect(sx - 10, sy - 8, 20, 3);
+      ctx.fillStyle = '#524863';
+      ctx.fillRect(sx - 1, sy - 10, 2, 16);
+      // Wax candles
+      ctx.fillStyle = '#efe6d5';
+      ctx.fillRect(sx - 9, sy - 14, 3, 6);
+      ctx.fillRect(sx - 1, sy - 18, 3, 8);
+      ctx.fillRect(sx + 6, sy - 14, 3, 6);
+      // Flickering pixel flames
+      const fy = ((elapsed * 12 + c.flicker) | 0) & 1 ? -1 : 0;
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(sx - 9, sy - 18 + fy, 3, 4);
+      ctx.fillRect(sx - 1, sy - 23 + fy, 3, 5);
+      ctx.fillRect(sx + 6, sy - 18 + fy, 3, 4);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(sx - 8, sy - 17 + fy, 2, 2);
+      ctx.fillRect(sx, sy - 21 + fy, 2, 3);
+      ctx.fillRect(sx + 7, sy - 17 + fy, 2, 2);
+    }
+
+    // Sacred Chalices (+25 HP drops from broken candelabras)
+    const chalices = chalicePool.active;
+    for (let i = 0; i < chalices.length; i++) {
+      const ch = chalices[i];
+      if (!ch.alive) continue;
+      const sx = (ch.x - camX) | 0;
+      const sy = (ch.y - camY + Math.sin(elapsed * 5 + ch.bobSeed) * 3) | 0;
+      if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d9a74a';
+      ctx.fillRect(sx - 5, sy - 6, 10, 6);
+      ctx.fillRect(sx - 2, sy, 4, 5);
+      ctx.fillRect(sx - 5, sy + 5, 10, 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(sx - 3, sy - 5, 6, 3);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(sx - 4, sy - 6, 2, 2);
+    }
+
+    // XP Gems (gentle bobbing)
     const gems = gemPool.active;
     for (let i = 0; i < gems.length; i++) {
       const g = gems[i];
       const sx = (g.x - camX) | 0;
-      const sy = (g.y - camY) | 0;
+      const sy = (g.y - camY + Math.sin(elapsed * 4.5 + g.x * 0.05) * 2) | 0;
       if (sx < -16 || sx > W + 16 || sy < -16 || sy > H + 16) continue;
       const s = g.big ? 6 : 4;
       ctx.fillStyle = g.big ? '#fde047' : '#60a5fa';
@@ -2497,6 +2811,30 @@
       ctx.fillRect(sx - s, sy - (s >> 1), s * 2, s);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(sx - 1, sy - 1, 2, 2);
+    }
+
+    // VFX Layer (Minos afterimages & death shock rings behind entities)
+    const vfxs = vfxPool.active;
+    for (let i = 0; i < vfxs.length; i++) {
+      const v = vfxs[i];
+      const alpha = Math.max(0, v.life / v.maxLife);
+      const sx = (v.x - camX) | 0;
+      const sy = (v.y - camY) | 0;
+      if (v.kind === 'afterimage') {
+        const mc = SPRITE_CACHE[v.sprite];
+        const img = v.facingLeft ? mc.frames[0].lNorm : mc.frames[0].rNorm;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.drawImage(img, sx - mc.hw, sy - mc.hh);
+        ctx.restore();
+      } else if (v.kind === 'deathring') {
+        const prog = 1 - alpha;
+        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 0.75})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6 + v.r * prog, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // Ground shadows (batched single fillStyle)
@@ -2511,13 +2849,14 @@
       ctx.fillRect(sx - (e.r | 0), sy + cached.hh - 4, (e.r * 2) | 0, 6);
     }
 
-    // Enemies (2-frame animated + facing flip)
-    const animClock = elapsed * 5.2;
+    // Enemies (2-frame animated + walk bounce + hit squash)
+    const animClock = elapsed * 6.0;
     if (useOptimized) {
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         const sx = (e.x - camX) | 0;
-        const sy = (e.y - camY) | 0;
+        const bounce = (Math.abs(Math.sin(animClock + e.animSeed)) * 3) | 0;
+        const sy = (e.y - camY - bounce) | 0;
         if (sx < -72 || sx > W + 72 || sy < -72 || sy > H + 72) continue;
         const cached = SPRITE_CACHE[e.sprite];
         const fIdx = ((animClock + e.animSeed) | 0) & 1;
@@ -2525,12 +2864,16 @@
         const img = e.hitFlash > 0
           ? (e.facingLeft ? fObj.lFlash : fObj.rFlash)
           : (e.facingLeft ? fObj.lNorm : fObj.rNorm);
-        ctx.drawImage(img, sx - cached.hw, sy - cached.hh);
+        if (e.hitSquash > 0) {
+          ctx.drawImage(img, sx - cached.hw - 2, sy - cached.hh + 2, img.width + 4, img.height - 3);
+        } else {
+          ctx.drawImage(img, sx - cached.hw, sy - cached.hh);
+        }
         if (e.isBoss) {
           ctx.strokeStyle = 'rgba(217, 167, 74, 0.65)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(sx, sy, e.r + 10, 0, Math.PI * 2);
+          ctx.arc(sx, sy + bounce, e.r + 10, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -2552,13 +2895,14 @@
       }
     }
 
-    // Player (shadow + 2-frame animated sprite + facing flip)
+    // Player (shadow + walk bounce + 2-frame animated sprite + visible aiming/thrusting Longinus Spear)
     const px = (player.x - camX) | 0;
-    const py = (player.y - camY) | 0;
+    const walkBob = player.isMoving ? (Math.abs(Math.sin(player.walkPhase)) * 4) | 0 : ((Math.sin(elapsed * 3) * 1.2) | 0);
+    const py = (player.y - camY - walkBob) | 0;
     const pCache = SPRITE_CACHE.player;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-    ctx.fillRect(px - 14, py + pCache.hh - 4, 28, 7);
-    const pFrame = ((elapsed * 6.5) | 0) & 1;
+    ctx.fillRect(px - 14, (player.y - camY) + pCache.hh - 4, 28, 7);
+    const pFrame = player.isMoving ? (((player.walkPhase * 0.6) | 0) & 1) : (((elapsed * 2.5) | 0) & 1);
     const pObj = pCache.frames[pFrame];
     const blink = player.invuln > 0 && ((player.invuln * 20) | 0) % 2 === 0;
     const pImg = blink
@@ -2566,19 +2910,78 @@
       : (player.facingLeft ? pObj.lNorm : pObj.rNorm);
     ctx.drawImage(pImg, px - pCache.hw, py - pCache.hh);
 
-    // Sacred Halo orbs
+    // Visible Spear of Longinus aimed at target with thrust animation & muzzle flash
+    ctx.save();
+    ctx.translate(px, py + 2);
+    ctx.rotate(player.aimAngle);
+    const thrust = player.spearThrust * 12;
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(-10 + thrust, -2, 22, 4);
+    ctx.fillStyle = '#f4c85b';
+    ctx.fillRect(6 + thrust, -3, 12, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(16 + thrust, -4, 10, 8);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(24 + thrust, -2, 6, 4);
+    if (player.muzzleFlash > 0) {
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+      ctx.beginPath();
+      ctx.arc(28 + thrust, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Censer Flail (chained swinging flaming censers!)
     if (player.haloLevel > 0) {
       const orbs = 1 + player.haloLevel;
-      const orbitR = 68 + player.haloLevel * 8;
+      const orbitR = 72 + player.haloLevel * 8;
       for (let o = 0; o < orbs; o++) {
         const a = player.haloAngle + (Math.PI * 2 * o) / orbs;
         const ox = (px + Math.cos(a) * orbitR) | 0;
         const oy = (py + Math.sin(a) * orbitR) | 0;
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(ox - 5, oy - 5, 10, 10);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(ox - 2, oy - 2, 4, 4);
+        // Visible iron chain links from Pilgrim to Censer
+        ctx.fillStyle = '#94a3b8';
+        for (let step = 1; step <= 4; step++) {
+          const tFrac = step / 5;
+          ctx.fillRect((px + (ox - px) * tFrac - 2) | 0, (py + (oy - py) * tFrac - 2) | 0, 4, 4);
+        }
+        // Flaming golden censer head
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d9a74a';
+        ctx.fillRect(ox - 6, oy - 6, 12, 12);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(ox - 4, oy - 8, 8, 6);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(ox - 2, oy - 5, 4, 6);
       }
+    }
+
+    // Flagellant's Whip wide crimson-gold slash arc (foreground VFX)
+    for (let i = 0; i < vfxs.length; i++) {
+      const v = vfxs[i];
+      if (v.kind !== 'whip') continue;
+      const alpha = Math.max(0, v.life / v.maxLife);
+      const sx = (v.x - camX) | 0;
+      const sy = (v.y - camY) | 0;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(v.dir, 1);
+      ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(8, 2);
+      ctx.quadraticCurveTo(v.r * 0.55, -34, v.r, -2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(254, 240, 138, ${alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(10, 2);
+      ctx.quadraticCurveTo(v.r * 0.55, -24, v.r * 0.96, -2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Player Projectiles (Holy Spears)
@@ -2630,6 +3033,17 @@
         ctx.fillStyle = ft.color;
         ctx.fillText(ft.text, ft.x - camX, ft.y - camY);
       }
+    }
+
+    // Floating ambient ash / hellfire embers per Dante Circle
+    const emberCol = currentCircleIdx === 0 ? 'rgba(168, 146, 201, 0.35)'
+      : currentCircleIdx === 1 ? 'rgba(239, 68, 68, 0.42)' : 'rgba(251, 191, 36, 0.48)';
+    ctx.fillStyle = emberCol;
+    for (let i = 0; i < AMBIENT_EMBERS.length; i++) {
+      const em = AMBIENT_EMBERS[i];
+      const ex = (em.x * W + Math.sin(elapsed * 1.5 + em.phase) * 14) | 0;
+      const ey = (em.y * H) | 0;
+      ctx.fillRect(ex, ey, em.size, em.size);
     }
 
     // Gothic Vignette
