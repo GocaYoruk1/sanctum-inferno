@@ -4,209 +4,211 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 11202 >> stream
+6 0 obj << /Length 11359 >> stream
 0.100 0.220 0.450 rg
 46.00 759.89 503.28 44.00 re f
 1.000 1.000 1.000 rg
 BT /F2 13.00 Tf 58.00 786.89 Td (CSE 107 -- MAKE-UP PRE-LAB REFLECTION REPORT) Tj ET
 0.860 0.910 0.980 rg
 BT /F1 8.80 Tf 58.00 769.89 Td (Project: INFERNO \(2D Gothic Pixel Auto-Shooter Survival Game\)  |  Single-File HTML5 Canvas + JS) Tj ET
+0.120 0.120 0.150 rg
+BT /F2 8.60 Tf 46.00 745.89 Td (Student Name: _______________________________     Student ID: ___________________     Date: 24.12.2026) Tj ET
 0.350 0.350 0.400 rg
-BT /F1 8.30 Tf 46.00 745.89 Td (Repository: https://github.com/GocaYoruk1/sanctum-inferno   |   Build: index.html \(zero dependencies, live [O] mode toggle\)) Tj ET
+BT /F1 8.10 Tf 46.00 732.89 Td (Repository: https://github.com/GocaYoruk1/sanctum-inferno   |   Live Demo: https://gocayoruk1.github.io/sanctum-inferno/) Tj ET
 0.100 0.220 0.450 rg
-BT /F2 10.30 Tf 46.00 730.89 Td (1. Initial Naive Performance at 500+ Enemies) Tj ET
+BT /F2 10.30 Tf 46.00 719.89 Td (1. Initial Naive Performance at 500+ Enemies) Tj ET
 0.75 w 0.100 0.220 0.450 RG
-46.00 727.39 m 549.28 727.39 l S
+46.00 716.39 m 549.28 716.39 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 716.39 Td (I first built a playable naive version \(tag: v1-naive\) with WASD/Arrow controls, auto-aiming Holy Spears,) Tj ET
+BT /F1 8.40 Tf 46.00 705.39 Td (I first built a playable naive version \(tag: v1-naive\) with WASD/Arrow controls, auto-aiming Holy Spears,) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 705.59 Td (four enemy types \(Wretch, Husk, Inquisitor Brute, Fallen Seraph\), three Dante-inspired bosses \(Charon,) Tj ET
+BT /F1 8.40 Tf 46.00 694.59 Td (four enemy types \(Wretch, Husk, Inquisitor Brute, Fallen Seraph\), three Dante-inspired bosses \(Charon,) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 694.79 Td (Minos, Cerberus\), XP gem drops with a multi-branch upgrade menu, a 0.5-second rolling Performance HUD, and) Tj ET
+BT /F1 8.40 Tf 46.00 683.79 Td (Minos, Cerberus\), XP gem drops with a multi-branch upgrade menu, a 0.5-second rolling Performance HUD, and) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 683.99 Td (a stress-test key \(F / +\) spawning +100 enemies per press. In v1-naive, every entity was allocated) Tj ET
+BT /F1 8.40 Tf 46.00 672.99 Td (a stress-test key \(F / +\) spawning +100 enemies per press. In v1-naive, every entity was allocated) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 673.19 Td (dynamically and cleaned up each frame with Array.prototype.filter\(\); enemy-enemy separation used an O\(N^2\)) Tj ET
+BT /F1 8.40 Tf 46.00 662.19 Td (dynamically and cleaned up each frame with Array.prototype.filter\(\); enemy-enemy separation used an O\(N^2\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 662.39 Td (nested loop, projectile-enemy collision used O\(N x M\), and each pixel-art sprite was redrawn cell-by-cell) Tj ET
+BT /F1 8.40 Tf 46.00 651.39 Td (nested loop, projectile-enemy collision used O\(N x M\), and each pixel-art sprite was redrawn cell-by-cell) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 651.59 Td (via fillRect\(\).) Tj ET
+BT /F1 8.40 Tf 46.00 640.59 Td (via fillRect\(\).) Tj ET
 0.100 0.220 0.450 rg
-46.00 628.29 503.00 14.50 re f
+46.00 617.29 503.00 14.50 re f
 1.000 1.000 1.000 rg
-BT /F2 8.40 Tf 51.00 631.79 Td (Scenario \(Live Chromium\)) Tj ET
+BT /F2 8.40 Tf 51.00 620.79 Td (Scenario \(Live Chromium\)) Tj ET
 1.000 1.000 1.000 rg
-BT /F2 8.40 Tf 183.00 631.79 Td (Engine Mode) Tj ET
+BT /F2 8.40 Tf 183.00 620.79 Td (Engine Mode) Tj ET
 1.000 1.000 1.000 rg
-BT /F2 8.40 Tf 301.00 631.79 Td (Avg FPS \(0.5s\)) Tj ET
+BT /F2 8.40 Tf 301.00 620.79 Td (Avg FPS \(0.5s\)) Tj ET
 1.000 1.000 1.000 rg
-BT /F2 8.40 Tf 393.00 631.79 Td (Frame Time) Tj ET
+BT /F2 8.40 Tf 393.00 620.79 Td (Frame Time) Tj ET
 1.000 1.000 1.000 rg
-BT /F2 8.40 Tf 461.00 631.79 Td (Pair Checks / Frame) Tj ET
+BT /F2 8.40 Tf 461.00 620.79 Td (Pair Checks / Frame) Tj ET
 0.50 w 0.820 0.850 0.900 RG
-46.00 613.79 m 549.00 613.79 l S
+46.00 602.79 m 549.00 602.79 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 51.00 617.29 Td (503 active enemies) Tj ET
+BT /F1 8.40 Tf 51.00 606.29 Td (503 active enemies) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 183.00 617.29 Td (NAIVE v1 \(v1-naive\)) Tj ET
+BT /F1 8.40 Tf 183.00 606.29 Td (NAIVE v1 \(v1-naive\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 301.00 617.29 Td (97.5 - 112.8) Tj ET
+BT /F1 8.40 Tf 301.00 606.29 Td (97.5 - 112.8) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 393.00 617.29 Td (2.3 ms) Tj ET
+BT /F1 8.40 Tf 393.00 606.29 Td (2.3 ms) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 461.00 617.29 Td (~126,000) Tj ET
+BT /F1 8.40 Tf 461.00 606.29 Td (~126,000) Tj ET
 0.950 0.960 0.980 rg
-46.00 599.29 503.00 14.50 re f
+46.00 588.29 503.00 14.50 re f
 0.50 w 0.820 0.850 0.900 RG
-46.00 599.29 m 549.00 599.29 l S
+46.00 588.29 m 549.00 588.29 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 51.00 602.79 Td (807 active enemies) Tj ET
+BT /F1 8.40 Tf 51.00 591.79 Td (807 active enemies) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 183.00 602.79 Td (NAIVE v1 \(v1-naive\)) Tj ET
+BT /F1 8.40 Tf 183.00 591.79 Td (NAIVE v1 \(v1-naive\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F2 8.40 Tf 301.00 602.79 Td (58.9 \(< 60\)) Tj ET
+BT /F2 8.40 Tf 301.00 591.79 Td (58.9 \(< 60\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 393.00 602.79 Td (6.3 ms) Tj ET
+BT /F1 8.40 Tf 393.00 591.79 Td (6.3 ms) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 461.00 602.79 Td (~325,000) Tj ET
+BT /F1 8.40 Tf 461.00 591.79 Td (~325,000) Tj ET
 0.50 w 0.820 0.850 0.900 RG
-46.00 584.79 m 549.00 584.79 l S
+46.00 573.79 m 549.00 573.79 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 51.00 588.29 Td (1,002 active enemies) Tj ET
+BT /F1 8.40 Tf 51.00 577.29 Td (1,002 active enemies) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 183.00 588.29 Td (NAIVE v1 \(live [O]\)) Tj ET
+BT /F1 8.40 Tf 183.00 577.29 Td (NAIVE v1 \(live [O]\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F2 8.40 Tf 301.00 588.29 Td (31.5 - 38.6) Tj ET
+BT /F2 8.40 Tf 301.00 577.29 Td (31.5 - 38.6) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 393.00 588.29 Td (9.8 ms) Tj ET
+BT /F1 8.40 Tf 393.00 577.29 Td (9.8 ms) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 461.00 588.29 Td (501,501) Tj ET
+BT /F1 8.40 Tf 461.00 577.29 Td (501,501) Tj ET
 0.950 0.960 0.980 rg
-46.00 570.29 503.00 14.50 re f
+46.00 559.29 503.00 14.50 re f
 0.50 w 0.820 0.850 0.900 RG
-46.00 570.29 m 549.00 570.29 l S
+46.00 559.29 m 549.00 559.29 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 51.00 573.79 Td (502 active enemies) Tj ET
+BT /F1 8.40 Tf 51.00 562.79 Td (502 active enemies) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 183.00 573.79 Td (OPTIMIZED v2) Tj ET
+BT /F1 8.40 Tf 183.00 562.79 Td (OPTIMIZED v2) Tj ET
 0.120 0.120 0.150 rg
-BT /F2 8.40 Tf 301.00 573.79 Td (169.1 FPS) Tj ET
+BT /F2 8.40 Tf 301.00 562.79 Td (169.1 FPS) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 393.00 573.79 Td (0.7 ms) Tj ET
+BT /F1 8.40 Tf 393.00 562.79 Td (0.7 ms) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 461.00 573.79 Td (2,378) Tj ET
+BT /F1 8.40 Tf 461.00 562.79 Td (2,378) Tj ET
 0.50 w 0.820 0.850 0.900 RG
-46.00 555.79 m 549.00 555.79 l S
+46.00 544.79 m 549.00 544.79 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 51.00 559.29 Td (1,002 active enemies) Tj ET
+BT /F1 8.40 Tf 51.00 548.29 Td (1,002 active enemies) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 183.00 559.29 Td (OPTIMIZED v2) Tj ET
+BT /F1 8.40 Tf 183.00 548.29 Td (OPTIMIZED v2) Tj ET
 0.120 0.120 0.150 rg
-BT /F2 8.40 Tf 301.00 559.29 Td (162.4 FPS) Tj ET
+BT /F2 8.40 Tf 301.00 548.29 Td (162.4 FPS) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 393.00 559.29 Td (1.1 ms) Tj ET
+BT /F1 8.40 Tf 393.00 548.29 Td (1.1 ms) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 461.00 559.29 Td (10,664 \(-97.9%\)) Tj ET
+BT /F1 8.40 Tf 461.00 548.29 Td (10,664 \(-97.9%\)) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 545.79 Td (On my laptop \(Ryzen 9 8940HX, 240 Hz display\), 503 naive enemies initially ran above 60 FPS only while) Tj ET
+BT /F1 8.40 Tf 46.00 534.79 Td (On my laptop \(Ryzen 9 8940HX, 240 Hz display\), 503 naive enemies initially ran above 60 FPS only while) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 534.99 Td (newly spawned foes were still off-screen and culled from rendering. Once the horde entered the viewport at) Tj ET
+BT /F1 8.40 Tf 46.00 523.99 Td (newly spawned foes were still off-screen and culled from rendering. Once the horde entered the viewport at) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 524.19 Td (807 enemies, FPS fell below 60 \(58.9 FPS\), and at 1,002 enemies it dropped sharply to 31.5-38.6 FPS \(9.8) Tj ET
+BT /F1 8.40 Tf 46.00 513.19 Td (807 enemies, FPS fell below 60 \(58.9 FPS\), and at 1,002 enemies it dropped sharply to 31.5-38.6 FPS \(9.8) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 513.39 Td (ms, 501,501 pair checks/frame\).) Tj ET
+BT /F1 8.40 Tf 46.00 502.39 Td (ms, 501,501 pair checks/frame\).) Tj ET
 0.100 0.220 0.450 rg
-BT /F2 10.30 Tf 46.00 495.59 Td (2. Optimization Techniques Implemented with AI Collaboration) Tj ET
+BT /F2 10.30 Tf 46.00 484.59 Td (2. Optimization Techniques Implemented with AI Collaboration) Tj ET
 0.75 w 0.100 0.220 0.450 RG
-46.00 492.09 m 549.28 492.09 l S
+46.00 481.09 m 549.28 481.09 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 481.09 Td (After measuring the bottlenecks, I asked the AI assistant to explain and implement four complementary) Tj ET
+BT /F1 8.40 Tf 46.00 470.09 Td (After measuring the bottlenecks, I asked the AI assistant to explain and implement four complementary) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 470.29 Td (optimizations inside the single runnable index.html, plus a live [O] toggle to compare OPTIMIZED v2) Tj ET
+BT /F1 8.40 Tf 46.00 459.29 Td (optimizations inside the single runnable index.html, plus a live [O] toggle to compare OPTIMIZED v2) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 459.49 Td (against NAIVE v1 on the exact same active horde:) Tj ET
+BT /F1 8.40 Tf 46.00 448.49 Td (against NAIVE v1 on the exact same active horde:) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 446.69 Td (- Object Pooling & O\(1\) Compaction: ) Tj ET
+BT /F2 8.30 Tf 52.00 435.69 Td (- Object Pooling & O\(1\) Compaction: ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 205.88 446.69 Td (Pre-allocated pools for enemies \(2,500\), projectiles \(800\), XP gems) Tj ET
+BT /F1 8.30 Tf 205.88 435.69 Td (Pre-allocated pools for enemies \(2,500\), projectiles \(800\), XP gems) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 436.19 Td (\(1,500\), particles \(450\), texts, and VFX. Dead entities recycle via in-place swap-remove instead of) Tj ET
+BT /F1 8.30 Tf 60.00 425.19 Td (\(1,500\), particles \(450\), texts, and VFX. Dead entities recycle via in-place swap-remove instead of) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 425.69 Td (Array.filter\(\), and per-projectile new Set\(\) hit tracking was replaced by a fixed Int32Array\(8\).) Tj ET
+BT /F1 8.30 Tf 60.00 414.69 Td (Array.filter\(\), and per-projectile new Set\(\) hit tracking was replaced by a fixed Int32Array\(8\).) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 413.79 Td (- Spatial Hashing \(Uniform Grid, 64x64 px\): ) Tj ET
+BT /F2 8.30 Tf 52.00 402.79 Td (- Spatial Hashing \(Uniform Grid, 64x64 px\): ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 240.08 413.79 Td (Replaced O\(N^2\) separation and O\(N x M\) combat scans with a) Tj ET
+BT /F1 8.30 Tf 240.08 402.79 Td (Replaced O\(N^2\) separation and O\(N x M\) combat scans with a) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 403.29 Td (uniform spatial hash grid using bit-packed integer cell keys \(zero string allocation\) and Math.floor for) Tj ET
+BT /F1 8.30 Tf 60.00 392.29 Td (uniform spatial hash grid using bit-packed integer cell keys \(zero string allocation\) and Math.floor for) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 392.79 Td (negative coordinates. Large bosses insert into every overlapped cell and deduplicate via a monotonic) Tj ET
+BT /F1 8.30 Tf 60.00 381.79 Td (negative coordinates. Large bosses insert into every overlapped cell and deduplicate via a monotonic) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 382.29 Td (queryStamp.) Tj ET
+BT /F1 8.30 Tf 60.00 371.29 Td (queryStamp.) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 370.39 Td (- Offscreen Sprite & Floor Pattern Cache: ) Tj ET
+BT /F2 8.30 Tf 52.00 359.39 Td (- Offscreen Sprite & Floor Pattern Cache: ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 231.53 370.39 Td (Pre-rendered all 2-frame animated pixel sprites \(left/right) Tj ET
+BT /F1 8.30 Tf 231.53 359.39 Td (Pre-rendered all 2-frame animated pixel sprites \(left/right) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 359.89 Td (and white hit-flash variants\) once onto offscreen canvases, replacing per-pixel fillRect loops with a) Tj ET
+BT /F1 8.30 Tf 60.00 348.89 Td (and white hit-flash variants\) once onto offscreen canvases, replacing per-pixel fillRect loops with a) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 349.39 Td (single integer-aligned drawImage\(\), and cached each Circle's tiled cathedral floor as a repeating) Tj ET
+BT /F1 8.30 Tf 60.00 338.39 Td (single integer-aligned drawImage\(\), and cached each Circle's tiled cathedral floor as a repeating) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 338.89 Td (pattern.) Tj ET
+BT /F1 8.30 Tf 60.00 327.89 Td (pattern.) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 326.99 Td (- XP Gem Merging \(Cap at 350\): ) Tj ET
+BT /F2 8.30 Tf 52.00 315.99 Td (- XP Gem Merging \(Cap at 350\): ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 184.51 326.99 Td (When more than 350 XP gems accumulate in long runs, new drops merge their) Tj ET
+BT /F1 8.30 Tf 184.51 315.99 Td (When more than 350 XP gems accumulate in long runs, new drops merge their) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 316.49 Td (XP value into existing large gems so rendering never degrades into thousands of gem draw calls.) Tj ET
+BT /F1 8.30 Tf 60.00 305.49 Td (XP value into existing large gems so rendering never degrades into thousands of gem draw calls.) Tj ET
 0.100 0.220 0.450 rg
-BT /F2 10.30 Tf 46.00 299.59 Td (3. Post-Optimization FPS & AI Bugs / Architectural Flaws Fixed) Tj ET
+BT /F2 10.30 Tf 46.00 288.59 Td (3. Post-Optimization FPS & AI Bugs / Architectural Flaws Fixed) Tj ET
 0.75 w 0.100 0.220 0.450 RG
-46.00 296.09 m 549.28 296.09 l S
+46.00 285.09 m 549.28 285.09 l S
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 285.09 Td (After optimization, the game held 169.1 FPS \(0.7 ms\) at 502 enemies and 162.4 FPS \(1.1 ms\) at 1,002) Tj ET
+BT /F1 8.40 Tf 46.00 274.09 Td (After optimization, the game held 169.1 FPS \(0.7 ms\) at 502 enemies and 162.4 FPS \(1.1 ms\) at 1,002) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 274.29 Td (enemies -- a ~4.2x FPS increase, ~8.9x lower frame time, and 97.9% fewer pair checks on the same) Tj ET
+BT /F1 8.40 Tf 46.00 263.29 Td (enemies -- a ~4.2x FPS increase, ~8.9x lower frame time, and 97.9% fewer pair checks on the same) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 263.49 Td (1,002-enemy horde. During live playtesting and independent code review, I caught and fixed several real AI) Tj ET
+BT /F1 8.40 Tf 46.00 252.49 Td (1,002-enemy horde. During live playtesting and independent code review, I caught and fixed several real AI) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.40 Tf 46.00 252.69 Td (bugs and architectural flaws:) Tj ET
+BT /F1 8.40 Tf 46.00 241.69 Td (bugs and architectural flaws:) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 239.89 Td (- Shared Buffer Re-Entrancy \(v2\): ) Tj ET
+BT /F2 8.30 Tf 52.00 228.89 Td (- Shared Buffer Re-Entrancy \(v2\): ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 197.33 239.89 Td (While a piercing spear iterated over the shared spatial queryBuffer, a) Tj ET
+BT /F1 8.30 Tf 197.33 228.89 Td (While a piercing spear iterated over the shared spatial queryBuffer, a) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 229.39 Td (critical Smite AoE proc queried into the same array and overwrote active candidates. Splitting AoE) Tj ET
+BT /F1 8.30 Tf 60.00 218.39 Td (critical Smite AoE proc queried into the same array and overwrote active candidates. Splitting AoE) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 218.89 Td (queries into smiteQueryBuffer fixed it.) Tj ET
+BT /F1 8.30 Tf 60.00 207.89 Td (queries into smiteQueryBuffer fixed it.) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 206.99 Td (- Square-vs-Circle Auto-Aim \(v2\): ) Tj ET
+BT /F2 8.30 Tf 52.00 195.99 Td (- Square-vs-Circle Auto-Aim \(v2\): ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 197.33 206.99 Td (The inner 320 px grid search returned a square region, so a corner) Tj ET
+BT /F1 8.30 Tf 197.33 195.99 Td (The inner 320 px grid search returned a square region, so a corner) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 196.49 Td (enemy at 438 px stopped expansion and missed a closer enemy at 350 px. Enforcing a true circle check) Tj ET
+BT /F1 8.30 Tf 60.00 185.49 Td (enemy at 438 px stopped expansion and missed a closer enemy at 350 px. Enforcing a true circle check) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 185.99 Td (\(d^2 <= 320^2\) fixed targeting.) Tj ET
+BT /F1 8.30 Tf 60.00 174.99 Td (\(d^2 <= 320^2\) fixed targeting.) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 174.09 Td (- Level-Up Softlock & Pooled UID Reuse: ) Tj ET
+BT /F2 8.30 Tf 52.00 163.09 Td (- Level-Up Softlock & Pooled UID Reuse: ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 222.98 174.09 Td (Maxing all perks with a queued boss reward left the game stuck) Tj ET
+BT /F1 8.30 Tf 222.98 163.09 Td (Maxing all perks with a queued boss reward left the game stuck) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 163.59 Td (in LEVELUP; draining the queue resolved it. Recycled enemies now get a fresh monotonic uid so airborne) Tj ET
+BT /F1 8.30 Tf 60.00 152.59 Td (in LEVELUP; draining the queue resolved it. Recycled enemies now get a fresh monotonic uid so airborne) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 153.09 Td (piercing spears never skip respawned foes.) Tj ET
+BT /F1 8.30 Tf 60.00 142.09 Td (piercing spears never skip respawned foes.) Tj ET
 0.080 0.080 0.120 rg
-BT /F2 8.30 Tf 52.00 141.19 Td (- Playtest-Discovered Flaws: ) Tj ET
+BT /F2 8.30 Tf 52.00 130.19 Td (- Playtest-Discovered Flaws: ) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 175.96 141.19 Td (An 11:51 playtest \(2,401 enemies, 129k kills\) exposed an unbounded XP gem) Tj ET
+BT /F1 8.30 Tf 175.96 130.19 Td (An 11:51 playtest \(2,401 enemies, 129k kills\) exposed an unbounded XP gem) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 130.69 Td (flood dropping FPS to 18.4 despite low pair checks \(fixed via XP Gem Merging\), overlapping boss timers) Tj ET
+BT /F1 8.30 Tf 60.00 119.69 Td (flood dropping FPS to 18.4 despite low pair checks \(fixed via XP Gem Merging\), overlapping boss timers) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 120.19 Td (\(fixed by pausing boss cooldown while a boss lives\), linear enemy HP scaling vs. multiplicative player) Tj ET
+BT /F1 8.30 Tf 60.00 109.19 Td (\(fixed by pausing boss cooldown while a boss lives\), linear enemy HP scaling vs. multiplicative player) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 109.69 Td (DPS \(fixed with exponential late-game scaling\), missing base HP regen, low-clarity initial sprites, a) Tj ET
+BT /F1 8.30 Tf 60.00 98.69 Td (DPS \(fixed with exponential late-game scaling\), missing base HP regen, low-clarity initial sprites, a) Tj ET
 0.120 0.120 0.150 rg
-BT /F1 8.30 Tf 60.00 99.19 Td (duplicate static spear on the player sprite, and a TR/EN toggle overlapping the Performance HUD.) Tj ET
+BT /F1 8.30 Tf 60.00 88.19 Td (duplicate static spear on the player sprite, and a TR/EN toggle overlapping the Performance HUD.) Tj ET
 0.50 w 0.750 0.780 0.840 RG
 46.00 34.00 m 549.28 34.00 l S
 0.450 0.450 0.500 rg
@@ -225,5 +227,5 @@ xref
 0000000402 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-11657
+11814
 %%EOF
