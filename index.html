@@ -374,6 +374,42 @@
   .meta-item .m-name { color: var(--ivory); font-weight: bold; }
   .meta-item .m-desc { color: var(--muted); font-size: 11px; }
 
+  /* Starting Weapon Selector */
+  .weapon-box {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(9, 7, 11, 0.72);
+    border: 1px solid #3f3020;
+    text-align: left;
+  }
+  .weapon-box h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .weapon-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .weapon-card {
+    background: rgba(24, 18, 26, 0.85);
+    border: 1px solid #3a2d22;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.1s ease, background 0.1s ease;
+  }
+  .weapon-card:hover { border-color: var(--gold); }
+  .weapon-card.selected {
+    border: 2px solid var(--gold-bright);
+    background: rgba(74, 24, 28, 0.55);
+    box-shadow: 0 0 14px rgba(217, 167, 74, 0.25);
+  }
+  .weapon-card .w-name { font-size: 13px; font-weight: bold; color: var(--ivory); margin-bottom: 3px; }
+  .weapon-card .w-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
   .controls-bar {
     margin-top: 16px;
     font-family: "Courier New", monospace;
@@ -517,6 +553,11 @@
     <div class="subtitle" id="start-subtitle">Gothic Pixel Auto-Shooter · CSE 107 Make-Up Lab</div>
     <div class="quote" id="start-quote">“Abandon all hope, ye who enter here.” — Move to survive. Your faith fires automatically.</div>
 
+    <div class="weapon-box">
+      <h3 id="weapon-title">Armament — Choose Starting Weapon</h3>
+      <div class="weapon-grid" id="weapon-grid"></div>
+    </div>
+
     <div class="reliquary-box">
       <div class="reliquary-head">
         <h3 id="reliquary-title">Reliquary — Permanent Blessings</h3>
@@ -592,6 +633,12 @@
       startSubtitle: 'Gothic Pixel Auto-Shooter · CSE 107 Make-Up Lab',
       startQuote: '“Abandon all hope, ye who enter here.” — Move to survive. Your faith fires automatically.',
       reliquaryTitle: 'Reliquary — Permanent Blessings',
+      weaponTitle: 'Armament — Choose Starting Weapon',
+      weapons: {
+        spear:      { name: 'Spear of Longinus', desc: 'Balanced golden lances with long range and piercing.' },
+        shotgun:    { name: 'Seraphic Shotgun',  desc: 'Winged holy scattergun: 5-pellet cone, heavy knockback.' },
+        holy_water: { name: 'Holy Water Flask',  desc: 'Lobs glass flasks that shatter into burning blue AoE pools.' }
+      },
       reset: 'Reset',
       btnStart: 'Descend Into Limbo',
       startControls: ['WASD / Arrows: Move', 'Auto-Aim Holy Spears', 'F or +: Stress-Test (+100)', 'O: Optimized / Naive', 'L: EN / TR', 'M: Audio'],
@@ -638,6 +685,7 @@
         blood_fuel:     { name: 'Blood is Fuel',     desc: '+1.2 HP/s Regen & heal +5 HP every few kills.' },
         sacred_halo:    { name: 'Censer Flail',      desc: 'Swings flaming chained censers around you, burning & knocking foes back.' },
         flagellant_whip:{ name: 'Flagellant’s Whip', desc: 'Cracks a wide crimson lash ahead (both sides at Lv.2+) with heavy knockback.' },
+        holy_water:     { name: 'Holy Water Flask',  desc: 'Lobs glass flasks that shatter into burning blue AoE pools (+size/dmg per rank).' },
         searing_bolt:   { name: 'Searing Bolt',      desc: '+25% Base Weapon Damage.' },
         swift_steps:    { name: 'Swift Steps',     desc: '+15% Movement Speed.' },
         relic_magnet:   { name: 'Relic Magnet',    desc: '+45% XP Gem Pickup Radius.' },
@@ -661,6 +709,12 @@
       startSubtitle: 'Gotik Piksel Oto-Nişancı · CSE 107 Telafi Labı',
       startQuote: '“İçeri girenler, bütün umutları terk edin.” — Hayatta kalmak için kaç; inancın otomatik ateş eder.',
       reliquaryTitle: 'Kutsallar Sandığı — Kalıcı Lütuf',
+      weaponTitle: 'Silahlık — Başlangıç Silahını Seç',
+      weapons: {
+        spear:      { name: 'Longinus Mızrağı',       desc: 'Dengeli, uzun menzilli, delici kutsal mızrak.' },
+        shotgun:    { name: 'Kanatlı Kutsal Pompalı', desc: 'Altın kanatlı çift namlu: 5’li saçma konisi, ağır geri itme.' },
+        holy_water: { name: 'Kutsal Su Şişesi',       desc: 'Cam şişe fırlatır; kırılınca yerde yanan mavi alan havuzu bırakır.' }
+      },
       reset: 'Sıfırla',
       btnStart: 'Limbo’ya İn',
       startControls: ['WASD / Oklar: Hareket', 'Otomatik Kutsal Mızrak', 'F veya +: Stres Testi (+100)', 'O: Optimize / Naive', 'L: TR / EN', 'M: Ses'],
@@ -707,6 +761,7 @@
         blood_fuel:     { name: 'Kan Yakıttır',       desc: '+1.2 Can/sn yenileme ve her birkaç öldürmede +5 can.' },
         sacred_halo:    { name: 'Alevli Buhurdanlık', desc: 'Zincirle etrafında savrulan alevli buhurdanlık düşmanları yakıp geri iter.' },
         flagellant_whip:{ name: 'Tövbe Kırbacı',      desc: 'Önünde (2. svy iki yönde) kızıl yay çizerek şaklar, sürüyü biçip geri iter.' },
+        holy_water:     { name: 'Kutsal Su Şişesi',   desc: 'Düşmanlara cam şişe fırlatır; kırılınca yerde yanan mavi alan hasarı bırakır.' },
         searing_bolt:   { name: 'Yakıcı İman',        desc: '+%25 Taban Silah Hasarı.' },
         swift_steps:    { name: 'Çevik Adımlar',   desc: '+%15 Hareket Hızı.' },
         relic_magnet:   { name: 'Kutsal Mıknatıs', desc: '+%45 XP Taşı Çekim Menzili.' },
@@ -780,6 +835,14 @@
       isMuted: () => muted,
       toggleMute() { muted = !muted; },
       shoot() { tone(520, 0.055, 'triangle', 0.04, 220); },
+      shotgun() {
+        tone(140, 0.14, 'sawtooth', 0.095, 42);
+        tone(320, 0.07, 'square', 0.045, 95);
+      },
+      shatter() {
+        tone(1450, 0.05, 'square', 0.04, 2200);
+        setTimeout(() => tone(920, 0.07, 'triangle', 0.035, 1680), 25);
+      },
       crit() { tone(980, 0.1, 'sine', 0.065, 1420); },
       hit() { tone(160, 0.045, 'square', 0.02, 90); },
       xp() { tone(740, 0.05, 'sine', 0.025, 1020); },
@@ -1127,10 +1190,10 @@
   });
 
   const ENEMY_TYPES = {
-    wretch: { sprite: 'wretch', px: 3, r: 12, hp: 18,  speed: 122, dmg: 8,  xp: 2,  souls: 1 },
-    husk:   { sprite: 'husk',   px: 3, r: 15, hp: 38,  speed: 78,  dmg: 12, xp: 4,  souls: 2 },
-    brute:  { sprite: 'brute',  px: 3, r: 21, hp: 115, speed: 48,  dmg: 22, xp: 10, souls: 5 },
-    seraph: { sprite: 'seraph', px: 3, r: 16, hp: 62,  speed: 138, dmg: 16, xp: 7,  souls: 4 }
+    wretch: { sprite: 'wretch', px: 3, r: 12, hp: 18,  speed: 124, dmg: 12, xp: 2,  souls: 1 },
+    husk:   { sprite: 'husk',   px: 3, r: 15, hp: 38,  speed: 80,  dmg: 18, xp: 4,  souls: 2 },
+    brute:  { sprite: 'brute',  px: 3, r: 21, hp: 115, speed: 50,  dmg: 32, xp: 10, souls: 5 },
+    seraph: { sprite: 'seraph', px: 3, r: 16, hp: 62,  speed: 140, dmg: 24, xp: 7,  souls: 4 }
   };
 
   const BOSS_SCHEDULE = [
@@ -1156,6 +1219,7 @@
     { id: 'blood_fuel',      branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 0.7; } },
     { id: 'sacred_halo',     branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
     { id: 'flagellant_whip', branch: 'WRATH',     max: 4, apply: p => { p.whipLevel += 1; } },
+    { id: 'holy_water',      branch: 'JUDGEMENT', max: 4, apply: p => { p.holyWaterLevel += 1; } },
     { id: 'searing_bolt',    branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.18); } },
     { id: 'swift_steps',     branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.12; } },
     { id: 'relic_magnet',    branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.35; } },
@@ -1221,15 +1285,24 @@
   const enemyPool = new ObjectPool(() => ({
     uid: 0, type: 'wretch', isBoss: false, sprite: 'wretch', px: 3,
     x: 0, y: 0, r: 12, hp: 10, maxHp: 10, speed: 80, dmg: 10, xp: 2, souls: 1,
-    kx: 0, ky: 0, hitFlash: 0, hitSquash: 0, haloCd: 0, alive: false, queryStamp: 0,
+    kx: 0, ky: 0, hitFlash: 0, hitSquash: 0, haloCd: 0, seraphCd: 3, alive: false, queryStamp: 0,
     facingLeft: false, animSeed: 0,
     abilityTimer: 0, dashVx: 0, dashVy: 0, dashTime: 0, chargeTime: 0, chargeAngle: 0, afterimageCd: 0
   }), 2500);
 
   const projPool = new ObjectPool(() => ({
     x: 0, y: 0, vx: 0, vy: 0, angle: 0, r: 6, life: 0, pierceLeft: 0, alive: false,
+    kind: 'spear', dmgMult: 1, kb: 145,
     hitIds: new Int32Array(8), hitCount: 0
-  }), 800);
+  }), 1000);
+
+  const flaskPool = new ObjectPool(() => ({
+    x: 0, y: 0, sx: 0, sy: 0, tx: 0, ty: 0, t: 0, dur: 0.45, r: 58, dmg: 20, alive: false
+  }), 40);
+
+  const zonePool = new ObjectPool(() => ({
+    x: 0, y: 0, r: 58, dmg: 20, life: 0, maxLife: 2.8, tickCd: 0, alive: false
+  }), 40);
 
   const enemyProjPool = new ObjectPool(() => ({
     x: 0, y: 0, vx: 0, vy: 0, r: 8, dmg: 18, life: 0, alive: false
@@ -1351,6 +1424,7 @@
   // =========================================================================
   let state = 'MENU';
   let player = null;
+  let selectedWeapon = 'shotgun'; // 'spear' | 'shotgun' | 'holy_water'
 
   let elapsed = 0;
   let spawnTimer = 0;
@@ -1436,6 +1510,7 @@
     document.getElementById('start-subtitle').textContent = t.startSubtitle;
     document.getElementById('start-quote').textContent = t.startQuote;
     document.getElementById('reliquary-title').textContent = t.reliquaryTitle;
+    document.getElementById('weapon-title').textContent = t.weaponTitle;
     document.getElementById('btn-reset-meta').textContent = t.reset;
     document.getElementById('btn-start').textContent = t.btnStart;
     document.getElementById('levelup-title').textContent = t.lvlTitle;
@@ -1452,6 +1527,7 @@
     sc.innerHTML = t.startControls.map(s => `<span>${s}</span>`).join('');
 
     updateModeHUD();
+    renderWeaponUI();
     renderMetaUI();
     if (player) {
       updateBadgesUI();
@@ -1480,6 +1556,25 @@
     updateModeHUD();
     const t = T();
     showBanner(t.modeSwitched, useOptimized ? t.modeOptBanner : t.modeNaiveBanner);
+  }
+
+  function renderWeaponUI() {
+    const t = T();
+    const grid = document.getElementById('weapon-grid');
+    grid.innerHTML = '';
+    const keysOrder = ['shotgun', 'holy_water', 'spear'];
+    for (const wk of keysOrder) {
+      const info = t.weapons[wk];
+      const div = document.createElement('div');
+      div.className = 'weapon-card' + (selectedWeapon === wk ? ' selected' : '');
+      div.innerHTML = `<div class="w-name">${info.name}</div><div class="w-desc">${info.desc}</div>`;
+      div.addEventListener('click', () => {
+        selectedWeapon = wk;
+        renderWeaponUI();
+        AudioEngine.xp();
+      });
+      grid.appendChild(div);
+    }
   }
 
   function renderMetaUI() {
@@ -1530,15 +1625,19 @@
 
     player = {
       x: 0, y: 0, r: 16,
+      weapon: selectedWeapon,
       hp: baseHp, maxHp: baseHp,
       hpRegen: baseRegen, regenPopupAccum: 0,
       speed: baseSpeed, damage: baseDmg,
-      fireRate: 2.3, fireCooldown: 0,
+      fireRate: selectedWeapon === 'shotgun' ? 1.45 : (selectedWeapon === 'holy_water' ? 1.05 : 2.3),
+      fireCooldown: 0,
       projectiles: 1, pierce: 0,
       critChance: baseCrit, critMult: 2.0,
       smiteLevel: 0, bloodFuelLevel: 0, bloodKillCounter: 0,
       haloLevel: 0, haloAngle: 0,
       whipLevel: 0, whipCooldown: 0,
+      holyWaterLevel: selectedWeapon === 'holy_water' ? 1 : 0,
+      holyWaterCooldown: 0.4,
       pickupRadius: 92,
       level: 1, xp: 0, xpToNext: 14,
       invuln: 0, facingLeft: false,
@@ -1550,6 +1649,8 @@
     enemyPool.clear();
     projPool.clear();
     enemyProjPool.clear();
+    flaskPool.clear();
+    zonePool.clear();
     gemPool.clear();
     particlePool.clear();
     floatTextPool.clear();
@@ -1650,6 +1751,7 @@
     e.kx = 0;
     e.ky = 0;
     e.haloCd = 0;
+    e.seraphCd = 2.4 + Math.random() * 2.2;
     e.alive = true;
     e.queryStamp = 0;
     e.facingLeft = x > player.x;
@@ -2014,6 +2116,23 @@
     AudioEngine.crit();
   }
 
+  function throwHolyWaterFlask(targetX, targetY, lv) {
+    const f = flaskPool.acquire();
+    f.sx = player.x;
+    f.sy = player.y - 8;
+    f.x = f.sx;
+    f.y = f.sy;
+    f.tx = targetX;
+    f.ty = targetY;
+    f.t = 0;
+    f.dur = 0.44;
+    f.r = 56 + lv * 14;
+    f.dmg = Math.round(player.damage * (0.58 + lv * 0.16));
+    f.alive = true;
+    player.spearThrust = 0.9;
+    AudioEngine.shoot();
+  }
+
   function fireAutoWeapon() {
     const activeEnemies = enemyPool.active;
     if (activeEnemies.length === 0) return;
@@ -2063,9 +2182,51 @@
 
     const baseAngle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
     player.aimAngle = baseAngle;
+
+    if (player.weapon === 'shotgun') {
+      // SERAPHIC SHOTGUN — Winged holy scattergun: 5+ golden pellets in a wide cone + heavy knockback!
+      player.spearThrust = 1.0;
+      player.muzzleFlash = 0.12;
+      const pellets = 4 + player.projectiles;
+      const cone = 0.44 + Math.min(0.24, player.projectiles * 0.04);
+      for (let i = 0; i < pellets; i++) {
+        const frac = pellets > 1 ? (i / (pellets - 1) - 0.5) : 0;
+        const a = baseAngle + frac * cone + (Math.random() - 0.5) * 0.05;
+        const p = projPool.acquire();
+        p.x = player.x + Math.cos(baseAngle) * 20;
+        p.y = player.y + Math.sin(baseAngle) * 20;
+        const spd = 590 + (Math.random() - 0.5) * 70;
+        p.vx = Math.cos(a) * spd;
+        p.vy = Math.sin(a) * spd;
+        p.angle = a;
+        p.r = 5;
+        p.life = 0.52;
+        p.pierceLeft = player.pierce;
+        p.kind = 'pellet';
+        p.dmgMult = 0.62;
+        p.kb = 235;
+        p.hitCount = 0;
+        p.alive = true;
+      }
+      spawnParticles(player.x + Math.cos(baseAngle) * 24, player.y + Math.sin(baseAngle) * 24, '#fef08a', 5);
+      AudioEngine.shotgun();
+      return;
+    }
+
+    if (player.weapon === 'holy_water') {
+      // Primary Holy Water Flask — lobs glass flasks that shatter into burning blue pools
+      const count = player.projectiles;
+      for (let i = 0; i < count; i++) {
+        const ox = i === 0 ? nearest.x : nearest.x + (Math.random() - 0.5) * 140;
+        const oy = i === 0 ? nearest.y : nearest.y + (Math.random() - 0.5) * 140;
+        throwHolyWaterFlask(ox, oy, Math.max(1, player.holyWaterLevel));
+      }
+      return;
+    }
+
+    // Default: SPEAR OF LONGINUS
     player.spearThrust = 1.0;
     player.muzzleFlash = 0.09;
-
     const count = player.projectiles;
     const spread = 0.14;
     for (let i = 0; i < count; i++) {
@@ -2080,6 +2241,9 @@
       p.r = 6;
       p.life = 1.35;
       p.pierceLeft = player.pierce;
+      p.kind = 'spear';
+      p.dmgMult = 1.0;
+      p.kb = 145;
       p.hitCount = 0;
       p.alive = true;
     }
@@ -2290,6 +2454,22 @@
       const dist = Math.hypot(dx, dy) || 1;
       e.x += (dx / dist) * e.speed * dt;
       e.y += (dy / dist) * e.speed * dt;
+      // Fallen Seraph ranged crimson bolt (adds dodge tension in later waves!)
+      if (e.type === 'seraph' && dist < 440 && dist > 110 && enemyProjPool.active.length < 28) {
+        e.seraphCd -= dt;
+        if (e.seraphCd <= 0) {
+          e.seraphCd = 4.2 + Math.random() * 1.5;
+          const ep = enemyProjPool.acquire();
+          ep.x = e.x;
+          ep.y = e.y;
+          ep.vx = (dx / dist) * 215;
+          ep.vy = (dy / dist) * 215;
+          ep.r = 6;
+          ep.dmg = 14;
+          ep.life = 2.6;
+          ep.alive = true;
+        }
+      }
     }
 
     // Separation
@@ -2409,6 +2589,78 @@
       }
     }
 
+    // Secondary Holy Water Flask (when unlocked as a perk with Spear or Shotgun)
+    if (player.weapon !== 'holy_water' && player.holyWaterLevel > 0) {
+      player.holyWaterCooldown -= dt;
+      if (player.holyWaterCooldown <= 0 && enemies.length > 0) {
+        const pick = enemies[(Math.random() * enemies.length) | 0];
+        if (pick && pick.alive && Math.hypot(pick.x - player.x, pick.y - player.y) < 480) {
+          throwHolyWaterFlask(pick.x, pick.y, player.holyWaterLevel);
+        }
+        player.holyWaterCooldown = Math.max(1.1, 2.5 - player.holyWaterLevel * 0.3);
+      }
+    }
+
+    // Update flying Holy Water Flasks -> shatter into burning blue AoE pools
+    const flasks = flaskPool.active;
+    for (let i = 0; i < flasks.length; i++) {
+      const f = flasks[i];
+      if (!f.alive) continue;
+      f.t += dt;
+      const u = Math.min(1, f.t / f.dur);
+      f.x = f.sx + (f.tx - f.sx) * u;
+      f.y = f.sy + (f.ty - f.sy) * u;
+      if (u >= 1) {
+        f.alive = false;
+        const z = zonePool.acquire();
+        z.x = f.tx;
+        z.y = f.ty;
+        z.r = f.r;
+        z.dmg = f.dmg;
+        z.life = 2.8;
+        z.maxLife = 2.8;
+        z.tickCd = 0;
+        z.alive = true;
+        spawnParticles(f.tx, f.ty, '#38bdf8', 10);
+        spawnParticles(f.tx, f.ty, '#e0f2fe', 6);
+        AudioEngine.shatter();
+        // Shatter breaks nearby candelabras
+        for (let cIdx = 0; cIdx < candles.length; cIdx++) {
+          const c = candles[cIdx];
+          if (c.alive && Math.hypot(c.x - f.tx, c.y - f.ty) <= f.r) breakCandle(c);
+        }
+      }
+    }
+
+    // Update burning Holy Water Pools (Spatial Grid AoE ticks)
+    const zones = zonePool.active;
+    for (let i = 0; i < zones.length; i++) {
+      const z = zones[i];
+      if (!z.alive) continue;
+      z.life -= dt;
+      if (z.life <= 0) { z.alive = false; continue; }
+      z.tickCd -= dt;
+      if (z.tickCd <= 0) {
+        z.tickCd = 0.32;
+        const list = useOptimized
+          ? spatialGrid.queryRadius(z.x, z.y, z.r + 24, queryBuffer)
+          : enemies;
+        const r2 = z.r * z.r;
+        for (let k = 0; k < list.length; k++) {
+          const e = list[k];
+          if (!e.alive) continue;
+          const dx = e.x - z.x;
+          const dy = e.y - z.y;
+          if (dx * dx + dy * dy <= r2) {
+            pairChecksThisFrame++;
+            const isCrit = Math.random() < player.critChance;
+            const dmg = isCrit ? Math.round(z.dmg * player.critMult) : z.dmg;
+            damageEnemy(e, dmg, isCrit);
+          }
+        }
+      }
+    }
+
     // Enemy -> Player collision
     if (player.invuln <= 0) {
       const nearPlayer = useOptimized
@@ -2423,7 +2675,7 @@
         const rr = player.r + e.r - 3;
         if (dx * dx + dy * dy <= rr * rr) {
           player.hp -= e.dmg;
-          player.invuln = 0.45;
+          player.invuln = 0.28;
           screenShake = 8;
           AudioEngine.hurt();
           spawnParticles(player.x, player.y, '#ef4444', 10);
@@ -2463,8 +2715,9 @@
         if (dx * dx + dy * dy <= rr * rr) {
           projRecordHit(p, e.uid);
           const isCrit = Math.random() < player.critChance;
-          const dmg = isCrit ? Math.round(player.damage * player.critMult) : player.damage;
-          damageEnemy(e, dmg, isCrit, Math.cos(p.angle) * 145, Math.sin(p.angle) * 145);
+          const baseHit = Math.max(4, Math.round(player.damage * (p.dmgMult || 1)));
+          const dmg = isCrit ? Math.round(baseHit * player.critMult) : baseHit;
+          damageEnemy(e, dmg, isCrit, Math.cos(p.angle) * (p.kb || 145), Math.sin(p.angle) * (p.kb || 145));
           if (isCrit) AudioEngine.crit();
           else AudioEngine.hit();
           if (p.pierceLeft > 0) {
@@ -2610,6 +2863,8 @@
     for (let i = enemies.length - 1; i >= 0; i--) if (!enemies[i].alive) enemyPool.releaseAt(i);
     for (let i = projs.length - 1; i >= 0; i--) if (!projs[i].alive) projPool.releaseAt(i);
     for (let i = eProjs.length - 1; i >= 0; i--) if (!eProjs[i].alive) enemyProjPool.releaseAt(i);
+    for (let i = flasks.length - 1; i >= 0; i--) if (!flasks[i].alive) flaskPool.releaseAt(i);
+    for (let i = zones.length - 1; i >= 0; i--) if (!zones[i].alive) zonePool.releaseAt(i);
     for (let i = gems.length - 1; i >= 0; i--) if (!gems[i].alive) gemPool.releaseAt(i);
     for (let i = chalices.length - 1; i >= 0; i--) if (!chalices[i].alive) chalicePool.releaseAt(i);
     for (let i = vfxs.length - 1; i >= 0; i--) if (vfxs[i].life <= 0) vfxPool.releaseAt(i);
@@ -2740,6 +2995,40 @@
         ctx.beginPath();
         ctx.arc(sx, sy, t.r * (0.5 + ratio * 0.5), 0, Math.PI * 2);
         ctx.stroke();
+      }
+    }
+
+    // Burning Holy Water AoE Pools (on floor, beneath entities)
+    const zones = zonePool.active;
+    for (let i = 0; i < zones.length; i++) {
+      const z = zones[i];
+      if (!z.alive) continue;
+      const sx = (z.x - camX) | 0;
+      const sy = (z.y - camY) | 0;
+      if (sx < -140 || sx > W + 140 || sy < -140 || sy > H + 140) continue;
+      const alpha = Math.min(1, z.life / 0.6);
+      const pulse = Math.sin(elapsed * 12 + z.x) * 3;
+      const gRad = ctx.createRadialGradient(sx, sy, 6, sx, sy, z.r + pulse);
+      gRad.addColorStop(0, `rgba(186, 230, 253, ${0.42 * alpha})`);
+      gRad.addColorStop(0.55, `rgba(56, 189, 248, ${0.32 * alpha})`);
+      gRad.addColorStop(1, 'rgba(14, 116, 144, 0)');
+      ctx.fillStyle = gRad;
+      ctx.beginPath();
+      ctx.arc(sx, sy, z.r + pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(125, 211, 252, ${0.65 * alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, z.r * 0.92, 0, Math.PI * 2);
+      ctx.stroke();
+      // Rising pixel blue flames inside pool
+      ctx.fillStyle = `rgba(224, 242, 254, ${0.8 * alpha})`;
+      for (let f = 0; f < 5; f++) {
+        const a = elapsed * 2.5 + f * 1.25 + z.x;
+        const fr = z.r * (0.25 + (f % 3) * 0.24);
+        const fx = (sx + Math.cos(a) * fr) | 0;
+        const fy = (sy + Math.sin(a) * fr - ((elapsed * 18 + f * 7) % 10)) | 0;
+        ctx.fillRect(fx - 2, fy - 3, 4, 6);
       }
     }
 
@@ -2921,26 +3210,91 @@
       : (player.facingLeft ? pObj.lNorm : pObj.rNorm);
     ctx.drawImage(pImg, px - pCache.hw, py - pCache.hh);
 
-    // Visible Spear of Longinus aimed at target with thrust animation & muzzle flash
+    // Visible Equipped Starting Weapon (Seraphic Shotgun / Holy Water Flask / Spear of Longinus)
     ctx.save();
     ctx.translate(px, py + 2);
     ctx.rotate(player.aimAngle);
-    const thrust = player.spearThrust * 12;
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(-10 + thrust, -2, 22, 4);
-    ctx.fillStyle = '#f4c85b';
-    ctx.fillRect(6 + thrust, -3, 12, 6);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(16 + thrust, -4, 10, 8);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(24 + thrust, -2, 6, 4);
-    if (player.muzzleFlash > 0) {
-      ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
-      ctx.beginPath();
-      ctx.arc(28 + thrust, 0, 9, 0, Math.PI * 2);
-      ctx.fill();
+    if (player.weapon === 'shotgun') {
+      // SERAPHIC SHOTGUN — Winged double-barrel holy scattergun with recoil & muzzle blast
+      const recoil = -player.spearThrust * 8;
+      // Golden Angel Wings mounted on receiver sides
+      ctx.fillStyle = '#d9a74a';
+      ctx.fillRect(2 + recoil, -11, 10, 6);
+      ctx.fillRect(2 + recoil, 5, 10, 6);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-1 + recoil, -13, 8, 4);
+      ctx.fillRect(-1 + recoil, 9, 8, 4);
+      // Dark wood stock & iron double barrel
+      ctx.fillStyle = '#5c2418';
+      ctx.fillRect(-10 + recoil, -2, 10, 6);
+      ctx.fillStyle = '#1e1b26';
+      ctx.fillRect(0 + recoil, -4, 22, 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(4 + recoil, -3, 18, 2);
+      ctx.fillRect(4 + recoil, 1, 18, 2);
+      ctx.fillStyle = '#f4c85b';
+      ctx.fillRect(16 + recoil, -4, 4, 8);
+      // Blazing golden shotgun muzzle flash
+      if (player.muzzleFlash > 0) {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.fillRect(22 + recoil, -9, 14, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(23 + recoil, -5, 10, 10);
+      }
+    } else if (player.weapon === 'holy_water') {
+      // Glowing blue glass flask held ready to lob
+      const swing = player.spearThrust * 10;
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(14 + swing, -2, 4, 4);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(8 + swing, -5, 8, 10);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(9 + swing, -4, 6, 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(10 + swing, -3, 2, 3);
+    } else {
+      // SPEAR OF LONGINUS
+      const thrust = player.spearThrust * 12;
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(-10 + thrust, -2, 22, 4);
+      ctx.fillStyle = '#f4c85b';
+      ctx.fillRect(6 + thrust, -3, 12, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(16 + thrust, -4, 10, 8);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(24 + thrust, -2, 6, 4);
+      if (player.muzzleFlash > 0) {
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.beginPath();
+        ctx.arc(28 + thrust, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
+
+    // Flying Holy Water Flasks (parabolic arc + spin)
+    const flasks = flaskPool.active;
+    for (let i = 0; i < flasks.length; i++) {
+      const f = flasks[i];
+      if (!f.alive) continue;
+      const u = Math.min(1, f.t / f.dur);
+      const arcH = Math.sin(u * Math.PI) * 56;
+      const sx = (f.x - camX) | 0;
+      const sy = (f.y - camY - arcH) | 0;
+      // Ground landing shadow
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.fillRect(sx - 6, (f.y - camY) | 0, 12, 4);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(u * 10);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(-5, -6, 10, 11);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-4, -3, 8, 7);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(-2, -9, 4, 3);
+      ctx.restore();
+    }
 
     // Censer Flail (chained swinging flaming censers!)
     if (player.haloLevel > 0) {
@@ -3026,7 +3380,7 @@
       ctx.restore();
     }
 
-    // Player Projectiles (Holy Spears)
+    // Player Projectiles (Holy Spears & Seraphic Shotgun Pellets)
     const projs = projPool.active;
     for (let i = 0; i < projs.length; i++) {
       const p = projs[i];
@@ -3036,12 +3390,21 @@
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(p.angle);
-      ctx.fillStyle = '#d9a74a';
-      ctx.fillRect(-12, -2, 16, 4);
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-6, -2, 14, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(4, -3, 7, 6);
+      if (p.kind === 'pellet') {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(-8, -2, 10, 4);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-2, -2, 7, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(2, -2, 4, 4);
+      } else {
+        ctx.fillStyle = '#d9a74a';
+        ctx.fillRect(-12, -2, 16, 4);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-6, -2, 14, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(4, -3, 7, 6);
+      }
       ctx.restore();
     }
 
