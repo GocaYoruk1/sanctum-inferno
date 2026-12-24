@@ -1147,19 +1147,19 @@
   };
 
   const PERKS = [
-    { id: 'fated_strike',    branch: 'JUDGEMENT', max: 5, apply: p => { p.critChance += 0.12; } },
-    { id: 'divine_verdict',  branch: 'JUDGEMENT', max: 5, apply: p => { p.critMult += 0.5; } },
+    { id: 'fated_strike',    branch: 'JUDGEMENT', max: 5, apply: p => { p.critChance = Math.min(0.75, p.critChance + 0.10); } },
+    { id: 'divine_verdict',  branch: 'JUDGEMENT', max: 5, apply: p => { p.critMult += 0.35; } },
     { id: 'smite',           branch: 'JUDGEMENT', max: 4, apply: p => { p.smiteLevel += 1; } },
-    { id: 'litany_nails',    branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.20; } },
+    { id: 'litany_nails',    branch: 'PENANCE',   max: 5, apply: p => { p.fireRate *= 1.16; } },
     { id: 'split_spear',     branch: 'PENANCE',   max: 4, apply: p => { p.projectiles += 1; } },
     { id: 'piercing_faith',  branch: 'PENANCE',   max: 4, apply: p => { p.pierce += 1; } },
-    { id: 'blood_fuel',      branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 1.2; } },
+    { id: 'blood_fuel',      branch: 'WRATH',     max: 4, apply: p => { p.bloodFuelLevel += 1; p.hpRegen += 0.7; } },
     { id: 'sacred_halo',     branch: 'WRATH',     max: 4, apply: p => { p.haloLevel += 1; } },
     { id: 'flagellant_whip', branch: 'WRATH',     max: 4, apply: p => { p.whipLevel += 1; } },
-    { id: 'searing_bolt',    branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.25); } },
-    { id: 'swift_steps',     branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.15; } },
-    { id: 'relic_magnet',    branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.45; } },
-    { id: 'vessel_light',    branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hpRegen += 0.5; p.hp = Math.min(p.maxHp, p.hp + 25); } }
+    { id: 'searing_bolt',    branch: 'WRATH',     max: 5, apply: p => { p.damage = Math.round(p.damage * 1.18); } },
+    { id: 'swift_steps',     branch: 'GRACE',     max: 5, apply: p => { p.speed *= 1.12; } },
+    { id: 'relic_magnet',    branch: 'GRACE',     max: 4, apply: p => { p.pickupRadius *= 1.35; } },
+    { id: 'vessel_light',    branch: 'GRACE',     max: 5, apply: p => { p.maxHp += 25; p.hpRegen += 0.35; p.hp = Math.min(p.maxHp, p.hp + 25); } }
   ];
 
   // Meta Reliquary (localStorage)
@@ -1626,7 +1626,10 @@
       x = player.x + Math.cos(angle) * dist;
       y = player.y + Math.sin(angle) * dist;
     }
-    const scale = 1 + elapsed * 0.008;
+    const lateMins = Math.max(0, (elapsed - 120) / 60);
+    const scale = 1 + elapsed * 0.012 + Math.pow(lateMins, 1.85) * 1.6;
+    const dmgScale = 1 + lateMins * 0.35;
+    const speedScale = 1 + Math.min(0.45, lateMins * 0.06);
     const e = enemyPool.acquire();
     e.uid = nextEnemyUid++;
     e.type = typeKey;
@@ -1638,8 +1641,8 @@
     e.r = def.r;
     e.hp = Math.round(def.hp * scale);
     e.maxHp = e.hp;
-    e.speed = def.speed;
-    e.dmg = def.dmg;
+    e.speed = def.speed * speedScale;
+    e.dmg = Math.round(def.dmg * dmgScale);
     e.xp = def.xp;
     e.souls = def.souls;
     e.hitFlash = 0;
@@ -1806,6 +1809,14 @@
   }
 
   function spawnGem(x, y, val, big) {
+    // Cap & merge XP gems at 350 active so late-game runs never flood the screen or tank FPS
+    const activeGems = gemPool.active;
+    if (activeGems.length >= 350) {
+      const target = activeGems[(Math.random() * activeGems.length) | 0];
+      target.val += val;
+      target.big = true;
+      return;
+    }
     const g = gemPool.acquire();
     g.x = x;
     g.y = y;
@@ -2244,12 +2255,14 @@
       }
     }
 
-    // Continuous enemy waves
+    // Continuous enemy waves (natural wave cap at 450; [F/+] stress-test bypasses cap)
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      const rate = Math.min(18, 1.8 + elapsed * 0.075);
-      const batch = Math.max(1, Math.floor(1 + elapsed / 35));
-      for (let i = 0; i < batch; i++) spawnEnemy(pickEnemyType());
+      const rate = Math.min(14, 1.8 + elapsed * 0.06);
+      const batch = Math.max(1, Math.floor(1 + elapsed / 40));
+      if (enemies.length < 450) {
+        for (let i = 0; i < batch; i++) spawnEnemy(pickEnemyType());
+      }
       spawnTimer += 1 / rate;
     }
 
