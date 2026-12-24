@@ -1066,6 +1066,7 @@
 
   const spatialGrid = new SpatialHashGrid();
   const queryBuffer = []; // Reused scratch array for spatial queries (zero alloc)
+  const smiteQueryBuffer = []; // Separate buffer so Smite AoE never overwrites active projectile iteration
 
   // =========================================================================
   // 8. GAME STATE & HUD REFERENCES
@@ -1474,7 +1475,7 @@
       const splash = Math.round(rawDmg * (0.35 + player.smiteLevel * 0.15));
       spawnTelegraph('smite', enemy.x, enemy.y, radius, 0, 0, 0.2, 0);
       const list = useOptimized
-        ? spatialGrid.queryRadius(enemy.x, enemy.y, radius, queryBuffer)
+        ? spatialGrid.queryRadius(enemy.x, enemy.y, radius, smiteQueryBuffer)
         : enemyPool.active;
       const r2 = radius * radius;
       for (let k = 0; k < list.length; k++) {
@@ -1536,18 +1537,32 @@
     let bestD2 = 760 * 760;
 
     if (useOptimized) {
-      // Expanding ring search in spatial grid (fast when enemies are nearby)
+      // Expanding ring search: only stop at inner 320px ring if a target lies inside the actual 320px circle
+      const innerR2 = 320 * 320;
       let candidates = spatialGrid.queryRadius(player.x, player.y, 320, queryBuffer);
-      if (candidates.length === 0) {
-        candidates = spatialGrid.queryRadius(player.x, player.y, 760, queryBuffer);
-      }
+      let foundInInnerCircle = false;
       for (let i = 0; i < candidates.length; i++) {
         const e = candidates[i];
         if (!e.alive) continue;
         const dx = e.x - player.x;
         const dy = e.y - player.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < bestD2) { bestD2 = d2; nearest = e; }
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          nearest = e;
+          if (d2 <= innerR2) foundInInnerCircle = true;
+        }
+      }
+      if (!foundInInnerCircle) {
+        candidates = spatialGrid.queryRadius(player.x, player.y, 760, queryBuffer);
+        for (let i = 0; i < candidates.length; i++) {
+          const e = candidates[i];
+          if (!e.alive) continue;
+          const dx = e.x - player.x;
+          const dy = e.y - player.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) { bestD2 = d2; nearest = e; }
+        }
       }
     } else {
       for (let i = 0; i < activeEnemies.length; i++) {
