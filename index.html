@@ -1316,17 +1316,19 @@
   ];
 
   function loadMeta() {
+    let saved;
     try {
-      const raw = localStorage.getItem(META_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          souls: Number(parsed.souls) || 0,
-          ranks: Object.assign({ vitality: 0, might: 0, fortune: 0, stride: 0 }, parsed.ranks || {})
-        };
-      }
-    } catch (_) {}
-    return { souls: 0, ranks: { vitality: 0, might: 0, fortune: 0, stride: 0 } };
+      saved = JSON.parse(localStorage.getItem(META_KEY));
+    } catch (_) {
+      saved = null;
+    }
+    const souls = saved?.souls;
+    const ranks = {};
+    for (const { id, max } of META_DEFS) {
+      const value = saved?.ranks?.[id];
+      ranks[id] = Number.isInteger(value) && value >= 0 && value <= max ? value : 0;
+    }
+    return { souls: Number.isSafeInteger(souls) && souls >= 0 ? souls : 0, ranks };
   }
   function saveMeta() {
     try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (_) {}
@@ -1669,14 +1671,23 @@
       const info = t.meta[def.id];
       const div = document.createElement('div');
       div.className = 'meta-item';
-      div.innerHTML = `
-        <div>
-          <div class="m-name">${info.name} <span style="color:var(--gold)">(${rank}/${def.max})</span></div>
-          <div class="m-desc">${info.desc}</div>
-        </div>
-        <button class="btn-secondary" ${maxed || meta.souls < cost ? 'disabled' : ''}>${maxed ? 'MAX' : cost + ' ' + (lang === 'tr' ? 'R' : 'S')}</button>
-      `;
-      const btn = div.querySelector('button');
+      const details = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'm-name';
+      name.textContent = info.name + ' ';
+      const level = document.createElement('span');
+      level.style.color = 'var(--gold)';
+      level.textContent = `(${rank}/${def.max})`;
+      name.append(level);
+      const description = document.createElement('div');
+      description.className = 'm-desc';
+      description.textContent = info.desc;
+      details.append(name, description);
+      const btn = document.createElement('button');
+      btn.className = 'btn-secondary';
+      btn.disabled = maxed || meta.souls < cost;
+      btn.textContent = maxed ? 'MAX' : cost + ' ' + (lang === 'tr' ? 'R' : 'S');
+      div.append(details, btn);
       btn.addEventListener('click', () => {
         if (!maxed && meta.souls >= cost) {
           meta.souls -= cost;
