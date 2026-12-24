@@ -33,6 +33,7 @@
     height: 100vh;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    touch-action: none;
   }
 
   /* Language Switcher */
@@ -494,6 +495,22 @@
   }
   .summary-cell .s-k { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
   .summary-cell .s-v { font-size: 20px; color: var(--gold-bright); margin-top: 3px; font-family: "Courier New", monospace; }
+
+  /* Mobile Responsive Layout */
+  @media (max-width: 720px) {
+    .modal { padding: 16px 14px; max-height: 92vh; overflow-y: auto; }
+    .title-main { font-size: 34px; letter-spacing: 6px; }
+    .subtitle { font-size: 11px; letter-spacing: 2px; margin-bottom: 10px; }
+    .quote { font-size: 12px; margin-bottom: 12px; }
+    .weapon-grid, .cards-grid, .meta-grid { grid-template-columns: 1fr; }
+    #perf-hud { top: 10px; right: 8px; padding: 6px 8px; font-size: 10px; min-width: 165px; }
+    #lang-toggle { top: 126px; right: 8px; font-size: 10px; padding: 4px 8px; }
+    #top-left { top: 10px; left: 8px; min-width: 170px; padding: 6px 8px; }
+    #hp-label { font-size: 10px; gap: 6px; }
+    #timer-text { font-size: 18px; }
+    #circle-text { font-size: 10px; letter-spacing: 1px; }
+    #controls-hint { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -797,9 +814,72 @@
   resize();
 
   const keys = Object.create(null);
+  const touchJoy = { active: false, id: null, ox: 0, oy: 0, cx: 0, cy: 0, vx: 0, vy: 0 };
+  const JOY_MAX_R = 52;
+
+  function resetTouchJoy() {
+    touchJoy.active = false;
+    touchJoy.id = null;
+    touchJoy.vx = 0;
+    touchJoy.vy = 0;
+  }
+
   window.addEventListener('blur', () => {
     for (const k in keys) keys[k] = false;
+    resetTouchJoy();
   });
+
+  canvas.addEventListener('touchstart', e => {
+    if (state !== 'PLAYING' || touchJoy.active) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    e.preventDefault();
+    touchJoy.active = true;
+    touchJoy.id = t.identifier;
+    touchJoy.ox = t.clientX;
+    touchJoy.oy = t.clientY;
+    touchJoy.cx = t.clientX;
+    touchJoy.cy = t.clientY;
+    touchJoy.vx = 0;
+    touchJoy.vy = 0;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (!touchJoy.active) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (t.identifier !== touchJoy.id) continue;
+      e.preventDefault();
+      const dx = t.clientX - touchJoy.ox;
+      const dy = t.clientY - touchJoy.oy;
+      const d = Math.hypot(dx, dy);
+      if (d > 6) {
+        const clamped = Math.min(JOY_MAX_R, d);
+        touchJoy.cx = touchJoy.ox + (dx / d) * clamped;
+        touchJoy.cy = touchJoy.oy + (dy / d) * clamped;
+        touchJoy.vx = (dx / d) * (clamped / JOY_MAX_R);
+        touchJoy.vy = (dy / d) * (clamped / JOY_MAX_R);
+      } else {
+        touchJoy.cx = t.clientX;
+        touchJoy.cy = t.clientY;
+        touchJoy.vx = 0;
+        touchJoy.vy = 0;
+      }
+      break;
+    }
+  }, { passive: false });
+
+  function handleTouchEnd(e) {
+    if (!touchJoy.active) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === touchJoy.id) {
+        resetTouchJoy();
+        break;
+      }
+    }
+  }
+  canvas.addEventListener('touchend', handleTouchEnd, { passive: true });
+  canvas.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
   // =========================================================================
   // 3. PROCEDURAL WEB AUDIO (ZERO EXTERNAL FILES)
@@ -2376,19 +2456,24 @@
       }
     }
 
-    // Player movement & animation timers
+    // Player movement & animation timers (Keyboard + Mobile Touch Joystick)
     let mx = 0, my = 0;
     if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) my += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-    if (mx < 0) player.facingLeft = true;
-    else if (mx > 0) player.facingLeft = false;
-    player.isMoving = (mx !== 0 || my !== 0);
+    if (touchJoy.active && (touchJoy.vx !== 0 || touchJoy.vy !== 0)) {
+      mx += touchJoy.vx;
+      my += touchJoy.vy;
+    }
+    if (mx < -0.05) player.facingLeft = true;
+    else if (mx > 0.05) player.facingLeft = false;
+    const mLen = Math.hypot(mx, my);
+    player.isMoving = mLen > 0.05;
     if (player.isMoving) {
-      const inv = 1 / Math.hypot(mx, my);
-      player.x += mx * inv * player.speed * dt;
-      player.y += my * inv * player.speed * dt;
+      const scaleMove = mLen > 1 ? 1 / mLen : 1;
+      player.x += mx * scaleMove * player.speed * dt;
+      player.y += my * scaleMove * player.speed * dt;
       player.walkPhase += dt * 13;
     }
     if (player.invuln > 0) player.invuln -= dt;
@@ -3449,6 +3534,23 @@
       const ex = (em.x * W + Math.sin(elapsed * 1.5 + em.phase) * 14) | 0;
       const ey = (em.y * H) | 0;
       ctx.fillRect(ex, ey, em.size, em.size);
+    }
+
+    // Floating Mobile Touch Joystick (drawn only while finger is touching screen)
+    if (touchJoy.active && state === 'PLAYING') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 167, 74, 0.55)';
+      ctx.fillStyle = 'rgba(16, 12, 18, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(touchJoy.ox, touchJoy.oy, JOY_MAX_R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.72)';
+      ctx.beginPath();
+      ctx.arc(touchJoy.cx, touchJoy.cy, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     // Gothic Vignette
